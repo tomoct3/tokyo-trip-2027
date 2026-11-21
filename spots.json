@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-13",
+  "updated": "2026-11-21",
   "home": "stay",
   "docs": [
     {
@@ -336,11 +336,9 @@
       "id": "neroli",
       "name": "ネロリハーブ",
       "type": "shop",
-      "status": "candidate",
+      "status": "fixed",
       "days": [
-        12,
-        13,
-        14
+        12
       ],
       "lat": 35.6665,
       "lng": 139.7135,
