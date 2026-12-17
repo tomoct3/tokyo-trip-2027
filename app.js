@@ -277,13 +277,47 @@
     if (!lg.hidden && state.pair) { state.pair = null; updatePair(); }
   });
 
-  // ---------- 更新ボタン ----------
+  // ---------- 更新ボタン（新しい版があるときだけ表示） ----------
+  // 起動時と、アプリに戻ってきたときに、公開中の最新ファイルと手元のファイルを比べる。
+  // 中身が1つでも違えば「新しい版があります」と更新ボタンを出す。
+  // spots.json は edit.html からも書き換わるので、スポットの変更も「新しい版」に含める。
+  const APP_FILES = [location.pathname.endsWith('/') ? './' : 'index.html', 'app.js', 'style.css'];
+  const ALL_FILES = ['./', 'index.html', 'app.js', 'style.css', 'spots.json', 'manifest.webmanifest', 'edit.html'];
+  let loadedSpotsText = null;   // 今画面に出しているスポットデータ
+  let loadedAppTexts = null;    // 手元に覚えているアプリのファイル
+  let lastCheck = 0, checking = false;
+  const updateBar = document.getElementById('updateBar');
+
+  function getText(f, cache) {
+    return fetch(f, { cache }).then(r => (r.ok ? r.text() : null)).catch(() => null);
+  }
+  function checkForUpdate(force) {
+    if (checking || !loadedSpotsText || updateBar.hidden === false) return;
+    if (!force && Date.now() - lastCheck < 60 * 1000) return;
+    checking = true; lastCheck = Date.now();
+    const appTexts = loadedAppTexts
+      ? Promise.resolve(loadedAppTexts)
+      : Promise.all(APP_FILES.map(f => getText(f, 'force-cache'))).then(t => (loadedAppTexts = t));
+    appTexts
+      .then(mine => Promise.all([...APP_FILES, 'spots.json'].map(f => getText(f, 'no-store')))
+        .then(latest => {
+          const mineAll = [...mine, loadedSpotsText];
+          // 通信できなかったファイル（null）は比べない
+          const changed = latest.some((t, i) => t !== null && mineAll[i] !== null && t !== mineAll[i]);
+          if (changed) updateBar.hidden = false;
+        }))
+      .finally(() => { checking = false; });
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') checkForUpdate(false);
+  });
+  window.addEventListener('pageshow', e => { if (e.persisted) checkForUpdate(true); });
+
   // ホーム画面のアプリは古いファイルを覚えていることがあるので、取り直してから開き直す
   document.getElementById('refresh').addEventListener('click', () => {
     const btn = document.getElementById('refresh');
     btn.textContent = '更新中…'; btn.disabled = true;
-    const files = ['./', 'index.html', 'app.js', 'style.css', 'spots.json', 'manifest.webmanifest', 'edit.html'];
-    Promise.all(files.map(f => fetch(f, { cache: 'reload' }).catch(() => null)))
+    Promise.all(ALL_FILES.map(f => fetch(f, { cache: 'reload' }).catch(() => null)))
       .then(() => { location.reload(); });
   });
 
@@ -302,8 +336,10 @@
 
   // ---------- データ読み込み ----------
   fetch('spots.json', { cache: 'no-cache' })
-    .then(r => r.json())
-    .then(data => {
+    .then(r => r.text())
+    .then(text => {
+      loadedSpotsText = text;
+      const data = JSON.parse(text);
       spots = data.spots;
       home = spots.find(s => s.id === data.home) || null;
       docs = data.docs || [];
@@ -318,6 +354,7 @@
       syncTabs();
       document.getElementById('updated').textContent = 'データ更新日：' + data.updated;
       render(true);
+      checkForUpdate(true);
     })
     .catch(() => alert('スポットのデータを読み込めませんでした。通信状況を確認して開き直してください。'));
 })();

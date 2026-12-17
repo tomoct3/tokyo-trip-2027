@@ -53,6 +53,18 @@ button { font: inherit; color: inherit; }
 }
 #tools button.on { background: var(--accent); color: #fff; border-color: var(--accent); }
 
+#updateBar {
+  position: fixed; z-index: 1001; left: 50%; transform: translateX(-50%);
+  top: calc(env(safe-area-inset-top) + 66px);
+  display: flex; align-items: center; gap: 10px; white-space: nowrap;
+  background: var(--bg); border: 1px solid var(--accent); border-radius: 14px;
+  padding: 8px 8px 8px 14px; font-size: 14px; font-weight: 600; box-shadow: 0 4px 18px rgba(0,0,0,.2);
+}
+#updateBar[hidden] { display: none; }
+#updateBar button {
+  border: 0; background: var(--accent); color: #fff; border-radius: 10px; padding: 8px 12px; font-size: 14px; font-weight: 600;
+}
+
 #pairPanel, #legend {
   position: fixed; z-index: 1001; left: 12px; right: 12px; bottom: calc(env(safe-area-inset-bottom) + 24px);
   max-width: 420px; background: var(--bg); border: 1px solid var(--line); border-radius: 14px;
