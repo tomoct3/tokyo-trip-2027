@@ -30,7 +30,7 @@
       "id": "makido",
       "name": "満奇洞",
       "type": "art",
-      "status": "candidate",
+      "status": "fixed",
       "days": [
         9
       ],
@@ -68,9 +68,9 @@
       "id": "greenable",
       "name": "GREENable HIRUZEN",
       "type": "art",
-      "status": "candidate",
+      "status": "fixed",
       "days": [
-        9
+        10
       ],
       "lat": 35.304,
       "lng": 133.661,
@@ -81,7 +81,7 @@
       "id": "tsuyama",
       "name": "津山駅",
       "type": "station",
-      "status": "candidate",
+      "status": "fixed",
       "days": [
         9,
         10
@@ -94,23 +94,21 @@
       "id": "shurakuen",
       "name": "衆楽園",
       "type": "art",
-      "status": "candidate",
+      "status": "fixed",
       "days": [
-        9,
-        10
+        9
       ],
       "lat": 35.071,
-      "lng": 134.0,
+      "lng": 134,
       "memo": "加藤萌・甲田千晴・森夕香・太田三郎・リクリット・ティラヴァニの展示。"
     },
     {
       "id": "joseiroman",
       "name": "城西浪漫館",
       "type": "art",
-      "status": "candidate",
+      "status": "fixed",
       "days": [
-        9,
-        10
+        9
       ],
       "lat": 35.0628,
       "lng": 133.996,
@@ -133,7 +131,7 @@
       "id": "okutsukei",
       "name": "奥津渓",
       "type": "art",
-      "status": "candidate",
+      "status": "fixed",
       "days": [
         10
       ],
@@ -145,7 +143,7 @@
       "id": "nagimoca",
       "name": "奈義町現代美術館",
       "type": "art",
-      "status": "candidate",
+      "status": "fixed",
       "days": [
         10
       ],
@@ -159,7 +157,7 @@
       "id": "sparknagi",
       "name": "すぱーく奈義",
       "type": "art",
-      "status": "candidate",
+      "status": "fixed",
       "days": [
         10
       ],
