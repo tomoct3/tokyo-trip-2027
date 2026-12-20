@@ -86,10 +86,10 @@
   const OWNER = 'tomoct3', REPO = 'tokyo-trip-2027', BRANCH = 'main';
   let PATH = 'spots.json', API = '', trip = null, DAYS = [], STAY_KEY = 'tripmap-stay-address';
   const TYPES = {
-    venue: ['会', 'var(--venue)'], stay: ['宿', 'var(--stay)'], art: ['美', 'var(--art)'],
+    venue: ['会', 'var(--venue)'], stay: ['宿', 'var(--stay)'], art: ['美', 'var(--art)'], sight: ['観', 'var(--sight)'],
     food: ['食', 'var(--food)'], shop: ['店', 'var(--shop)'], station: ['駅', 'var(--station)'], transport: ['空', 'var(--transport)']
   };
-  const ORDER = ['venue', 'stay', 'transport', 'station', 'art', 'food', 'shop'];
+  const ORDER = ['venue', 'stay', 'transport', 'station', 'art', 'sight', 'food', 'shop'];
 
   let data = null, original = null, sha = null;
   const $ = id => document.getElementById(id);

@@ -1,0 +1,120 @@
+{
+  "updated": "2026-12-20",
+  "home": "stay",
+  "docs": [],
+  "spots": [
+    {
+      "id": "stay",
+      "name": "宿",
+      "type": "stay",
+      "status": "fixed",
+      "days": [
+        27,
+        28
+      ],
+      "lat": 35.6627,
+      "lng": 139.732,
+      "memo": "六本木駅のすぐそば。ピンの位置はおおよそです。"
+    },
+    {
+      "id": "haneda",
+      "name": "羽田空港 第2ターミナル",
+      "type": "transport",
+      "status": "fixed",
+      "days": [
+        27,
+        29
+      ],
+      "lat": 35.5505,
+      "lng": 139.7887,
+      "memo": "広島から往復。",
+      "url": "https://tokyo-haneda.com/"
+    },
+    {
+      "id": "disneysea",
+      "name": "東京ディズニーシー",
+      "type": "sight",
+      "status": "fixed",
+      "days": [
+        27
+      ],
+      "lat": 35.6267,
+      "lng": 139.8851,
+      "memo": "27日 19:30〜22:30の貸し切りパーティーに招待されて参加。",
+      "url": "https://www.tokyodisneyresort.jp/tds/"
+    },
+    {
+      "id": "ueshima",
+      "name": "UESHIMA MUSEUM",
+      "type": "art",
+      "status": "fixed",
+      "days": [
+        28
+      ],
+      "lat": 35.6625,
+      "lng": 139.7058,
+      "memo": "28日 13:00〜14:00の入館で予約。",
+      "url": "https://ueshima-museum.com/",
+      "address": "東京都渋谷区渋谷1-21-18"
+    },
+    {
+      "id": "hermes",
+      "name": "銀座メゾンエルメス フォーラム",
+      "type": "art",
+      "status": "candidate",
+      "days": [
+        27,
+        28,
+        29
+      ],
+      "lat": 35.6716,
+      "lng": 139.765,
+      "memo": "内藤礼「生まれておいで 生きておいで」。12:00〜19:00。",
+      "url": "https://www.maisonhermes.jp/ginza/le-forum/",
+      "address": "東京都中央区銀座5-4-1"
+    },
+    {
+      "id": "roastery",
+      "name": "スターバックス リザーブ ロースタリー 東京",
+      "type": "food",
+      "status": "candidate",
+      "days": [
+        27,
+        28,
+        29
+      ],
+      "lat": 35.6493,
+      "lng": 139.6927,
+      "memo": "中目黒。",
+      "url": "https://www.starbucks.co.jp/reserve/roastery/"
+    },
+    {
+      "id": "seveille",
+      "name": "パリセヴェイユ",
+      "type": "food",
+      "status": "candidate",
+      "days": [
+        28,
+        29
+      ],
+      "lat": 35.6071,
+      "lng": 139.6672,
+      "memo": "自由が丘のケーキ屋さん。11:00〜19:00。モンブランは電話で予約するしくみだった。",
+      "address": "東京都目黒区自由が丘2-14-5"
+    },
+    {
+      "id": "sunsun",
+      "name": "パペットスンスン ポップアップストア",
+      "type": "shop",
+      "status": "candidate",
+      "days": [
+        27,
+        28,
+        29
+      ],
+      "lat": 35.7295,
+      "lng": 139.7109,
+      "memo": "池袋駅の南改札前。2024/9/24〜10/16の期間限定。"
+    }
+  ]
+}

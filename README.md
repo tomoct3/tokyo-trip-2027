@@ -18,7 +18,7 @@ iPhoneのSafariで使う旅行用の地図です。1つのアプリで複数の�
 
 - `status`: `fixed`（確定）か `candidate`（候補）
 - `days`: 確定なら行く日、候補なら行けそうな日（日付の「日」の数字。例：12）
-- `type`: venue / stay / art / food / shop / station / transport
+- `type`: venue / stay / art / sight（観光） / food / shop / station / transport
 - `docs`: リストの「資料」に出すリンク
 
 地図：© OpenStreetMap contributors（Leaflet 1.9.4 を `vendor/` に同梱）

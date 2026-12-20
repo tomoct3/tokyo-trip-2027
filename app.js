@@ -6,6 +6,7 @@
     venue:     { label: '会場',          char: '会', color: 'var(--venue)' },
     stay:      { label: '宿',            char: '宿', color: 'var(--stay)' },
     art:       { label: '美術館・建築',  char: '美', color: 'var(--art)' },
+    sight:     { label: '観光',          char: '観', color: 'var(--sight)' },
     food:      { label: '食事',          char: '食', color: 'var(--food)' },
     shop:      { label: 'お店',          char: '店', color: 'var(--shop)' },
     station:   { label: '駅',            char: '駅', color: 'var(--station)' },
@@ -128,7 +129,7 @@
   const drawer = document.getElementById('drawer');
   const backdrop = document.getElementById('backdrop');
   const listBtn = document.getElementById('listBtn');
-  const GROUP_ORDER = ['venue', 'stay', 'transport', 'station', 'art', 'food', 'shop'];
+  const GROUP_ORDER = ['venue', 'stay', 'transport', 'station', 'art', 'sight', 'food', 'shop'];
 
   function renderList() {
     const box = document.getElementById('spotList');
