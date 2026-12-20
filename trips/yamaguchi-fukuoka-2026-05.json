@@ -1,0 +1,163 @@
+{
+  "updated": "2026-12-20",
+  "home": "stay",
+  "docs": [
+    {
+      "title": "下関観光ガイドブック",
+      "note": "",
+      "url": "https://shimonoseki-kgb.jp/"
+    },
+    {
+      "title": "山口県観光サイト",
+      "note": "",
+      "url": "https://yamaguchi-tourism.jp/index.html"
+    }
+  ],
+  "spots": [
+    {
+      "id": "stay",
+      "name": "宿",
+      "type": "stay",
+      "status": "fixed",
+      "days": [
+        22
+      ],
+      "lat": 33.991,
+      "lng": 130.993,
+      "memo": "下関・長府のあたり。いい宿だった。ピンの位置はおおよそです。"
+    },
+    {
+      "id": "akiyoshidai",
+      "name": "秋吉台カルスト展望台",
+      "type": "sight",
+      "status": "candidate",
+      "days": [
+        22,
+        23
+      ],
+      "lat": 34.235,
+      "lng": 131.306,
+      "memo": "広島（大町駅）から車で約2時間。",
+      "url": "https://karusuto.com"
+    },
+    {
+      "id": "chofu",
+      "name": "城下町長府",
+      "type": "sight",
+      "status": "candidate",
+      "days": [
+        22,
+        23
+      ],
+      "lat": 34.0075,
+      "lng": 130.988,
+      "memo": "",
+      "url": "https://shimonoseki-kgb.jp/course/"
+    },
+    {
+      "id": "yasumori",
+      "name": "焼肉やすもり 下関長府店",
+      "type": "food",
+      "status": "fixed",
+      "days": [
+        22
+      ],
+      "lat": 33.9965,
+      "lng": 130.985,
+      "memo": "22日 18:00に席を予約して行った。ピンの位置はおおよそです。",
+      "url": "https://www.y-yasumori.com/sp_choufu.html"
+    },
+    {
+      "id": "karato",
+      "name": "唐戸市場",
+      "type": "food",
+      "status": "fixed",
+      "days": [
+        22,
+        23
+      ],
+      "lat": 33.957,
+      "lng": 130.944,
+      "memo": "金・土曜の9:00〜15:00。2日とも行った。",
+      "url": "https://www.karatoichiba.com/"
+    },
+    {
+      "id": "kaikyokan",
+      "name": "海響館",
+      "type": "sight",
+      "status": "candidate",
+      "days": [
+        22,
+        23
+      ],
+      "lat": 33.9555,
+      "lng": 130.9425,
+      "memo": "唐戸市場のすぐ隣の水族館。",
+      "url": "https://www.kaikyokan.com/"
+    },
+    {
+      "id": "tsunoshima",
+      "name": "角島",
+      "type": "sight",
+      "status": "candidate",
+      "days": [
+        22,
+        23
+      ],
+      "lat": 34.346,
+      "lng": 130.877,
+      "memo": "天気がよくなくて今回はあきらめた。"
+    },
+    {
+      "id": "mojiko",
+      "name": "門司港レトロ",
+      "type": "sight",
+      "status": "candidate",
+      "days": [
+        23
+      ],
+      "lat": 33.9455,
+      "lng": 130.962,
+      "memo": "唐戸から約20分。",
+      "url": "https://mojiko-retoro9.jp/fun/"
+    },
+    {
+      "id": "dazaifu",
+      "name": "太宰府天満宮",
+      "type": "sight",
+      "status": "candidate",
+      "days": [
+        23
+      ],
+      "lat": 33.5215,
+      "lng": 130.535,
+      "memo": "",
+      "url": "https://www.dazaifutenmangu.or.jp/"
+    },
+    {
+      "id": "umegae",
+      "name": "梅ヶ枝餅（やす武・かさの家・かのや）",
+      "type": "food",
+      "status": "candidate",
+      "days": [
+        23
+      ],
+      "lat": 33.5205,
+      "lng": 130.5335,
+      "memo": "太宰府天満宮の参道のお店。"
+    },
+    {
+      "id": "loopabread",
+      "name": "Loop a Bread",
+      "type": "food",
+      "status": "candidate",
+      "days": [
+        23
+      ],
+      "lat": 33.5195,
+      "lng": 130.531,
+      "memo": "パン屋さん。太宰府駅の近く（ピンの位置はおおよそです）。",
+      "url": "https://www.instagram.com/loopabread/"
+    }
+  ]
+}

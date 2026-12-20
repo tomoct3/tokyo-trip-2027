@@ -1,0 +1,219 @@
+{
+  "updated": "2026-12-20",
+  "home": "stay",
+  "docs": [],
+  "spots": [
+    {
+      "id": "stay",
+      "name": "宿（名古屋）",
+      "type": "stay",
+      "status": "fixed",
+      "days": [
+        24,
+        25
+      ],
+      "lat": 35.169,
+      "lng": 136.883,
+      "memo": "名古屋駅のそば。ピンの位置はおおよそです。"
+    },
+    {
+      "id": "stay2",
+      "name": "宿（新大阪）",
+      "type": "stay",
+      "status": "fixed",
+      "days": [
+        25,
+        26
+      ],
+      "lat": 34.7335,
+      "lng": 135.5,
+      "memo": "新大阪駅のすぐそば。ピンの位置はおおよそです。"
+    },
+    {
+      "id": "igarena",
+      "name": "IGアリーナ",
+      "type": "venue",
+      "status": "fixed",
+      "days": [
+        24
+      ],
+      "lat": 35.189,
+      "lng": 136.9025,
+      "memo": "プレオープンイベント HANS ZIMMER LIVE。",
+      "url": "https://www.ig-arena.jp/"
+    },
+    {
+      "id": "zeppnamba",
+      "name": "Zepp Namba",
+      "type": "venue",
+      "status": "fixed",
+      "days": [
+        26
+      ],
+      "lat": 34.6595,
+      "lng": 135.495,
+      "memo": "26日 19:00からのライブ。帰りは地下鉄御堂筋線の大国町駅（徒歩6分）から新大阪へ。",
+      "url": "https://www.zepp.co.jp/hall/namba/"
+    },
+    {
+      "id": "shinosaka",
+      "name": "新大阪駅",
+      "type": "station",
+      "status": "fixed",
+      "days": [
+        26
+      ],
+      "lat": 34.7334,
+      "lng": 135.5002,
+      "memo": "広島へは新幹線。最終は22:29発（当時）。"
+    },
+    {
+      "id": "atsuta",
+      "name": "熱田神宮",
+      "type": "sight",
+      "status": "candidate",
+      "days": [
+        24,
+        25
+      ],
+      "lat": 35.1283,
+      "lng": 136.9087,
+      "memo": "",
+      "url": "https://www.atsutajingu.or.jp/"
+    },
+    {
+      "id": "nagaya",
+      "name": "あつたnagAya",
+      "type": "shop",
+      "status": "candidate",
+      "days": [
+        24,
+        25
+      ],
+      "lat": 35.1258,
+      "lng": 136.9093,
+      "memo": "熱田神宮の南側のお店が集まる場所。",
+      "url": "https://www.instagram.com/atsutanagaya/"
+    },
+    {
+      "id": "aquarium",
+      "name": "名古屋港水族館",
+      "type": "sight",
+      "status": "candidate",
+      "days": [
+        24,
+        25
+      ],
+      "lat": 35.091,
+      "lng": 136.878,
+      "memo": "",
+      "url": "https://nagoyaaqua.jp/"
+    },
+    {
+      "id": "yabaton",
+      "name": "昔の矢場とん",
+      "type": "food",
+      "status": "candidate",
+      "days": [
+        24,
+        25
+      ],
+      "lat": 35.1595,
+      "lng": 136.899,
+      "memo": "大須観音のあたり。ピンの位置はおおよそです。"
+    },
+    {
+      "id": "mutsumi",
+      "name": "手羽先むつみ",
+      "type": "food",
+      "status": "candidate",
+      "days": [
+        24,
+        25
+      ],
+      "lat": 35.166,
+      "lng": 136.909,
+      "memo": "栄。ピンの位置はおおよそです。"
+    },
+    {
+      "id": "misen",
+      "name": "味仙 本店",
+      "type": "food",
+      "status": "candidate",
+      "days": [
+        24,
+        25
+      ],
+      "lat": 35.166,
+      "lng": 136.937,
+      "memo": "台湾ラーメン。今池。",
+      "url": "https://www.misen.ne.jp/"
+    },
+    {
+      "id": "furaibou",
+      "name": "風来坊",
+      "type": "food",
+      "status": "candidate",
+      "days": [
+        24,
+        25
+      ],
+      "lat": 35.1695,
+      "lng": 136.9055,
+      "memo": "手羽先唐揚げ。名古屋市内にお店が複数あります（ピンは栄のあたり）。",
+      "url": "https://www.furaibou.com/"
+    },
+    {
+      "id": "ando",
+      "name": "安藤忠雄展「青春」（グラングリーン大阪 VS.）",
+      "type": "art",
+      "status": "candidate",
+      "days": [
+        25,
+        26
+      ],
+      "lat": 34.7065,
+      "lng": 135.4935,
+      "memo": "2025年春〜夏の展示。"
+    },
+    {
+      "id": "harukoma",
+      "name": "春駒 本店",
+      "type": "food",
+      "status": "candidate",
+      "days": [
+        25,
+        26
+      ],
+      "lat": 34.708,
+      "lng": 135.5115,
+      "memo": "お寿司。絶対ではないけど近かったら寄りたかったお店。天神橋筋。ピンの位置はおおよそです。"
+    },
+    {
+      "id": "tomiya",
+      "name": "お好み焼き とみや",
+      "type": "food",
+      "status": "candidate",
+      "days": [
+        25,
+        26
+      ],
+      "lat": 34.699,
+      "lng": 135.497,
+      "memo": "大阪駅前第1ビル店。"
+    },
+    {
+      "id": "hanadako",
+      "name": "はなだこ",
+      "type": "food",
+      "status": "candidate",
+      "days": [
+        25,
+        26
+      ],
+      "lat": 34.7045,
+      "lng": 135.4985,
+      "memo": "たこ焼き。梅田。ピンの位置はおおよそです。"
+    }
+  ]
+}

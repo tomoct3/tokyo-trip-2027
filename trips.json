@@ -2,11 +2,56 @@
   "default": "tokyo-2027-06",
   "trips": [
     {
+      "id": "tokyo-2024-09",
+      "title": "東京",
+      "dates": [
+        "2024-09-27",
+        "2024-09-28",
+        "2024-09-29"
+      ],
+      "data": "trips/tokyo-2024-09.json"
+    },
+    {
+      "id": "okayama-2024-11",
+      "title": "岡山・森の芸術祭",
+      "dates": [
+        "2024-11-09",
+        "2024-11-10"
+      ],
+      "data": "trips/okayama-2024-11.json"
+    },
+    {
+      "id": "nagoya-osaka-2025-05",
+      "title": "名阪ツアー",
+      "dates": [
+        "2025-05-24",
+        "2025-05-25",
+        "2025-05-26"
+      ],
+      "data": "trips/nagoya-osaka-2025-05.json"
+    },
+    {
+      "id": "yamaguchi-fukuoka-2026-05",
+      "title": "山口・福岡",
+      "dates": [
+        "2026-05-22",
+        "2026-05-23"
+      ],
+      "data": "trips/yamaguchi-fukuoka-2026-05.json"
+    },
+    {
       "id": "tokyo-2027-06",
       "title": "東京・Radiohead",
-      "dates": ["2027-06-12", "2027-06-13", "2027-06-14"],
+      "dates": [
+        "2027-06-12",
+        "2027-06-13",
+        "2027-06-14"
+      ],
       "data": "spots.json",
-      "center": [35.70, 139.74],
+      "center": [
+        35.7,
+        139.74
+      ],
       "zoom": 11
     },
     {
@@ -15,7 +60,10 @@
       "period": "2027年3月・日程未定",
       "dates": [],
       "data": "trips/kyoto-2027-03.json",
-      "center": [35.0036, 135.7681],
+      "center": [
+        35.0036,
+        135.7681
+      ],
       "zoom": 13
     }
   ]
