@@ -81,7 +81,9 @@
     if (s.memo) h += '<p class="p-memo">' + linkify(s.memo) + '</p>';
     if (stampable(s)) {
       const v = visited[s.id];
-      h += v
+      h += locked(s)
+        ? '<div class="stampBtn on fixedStamp"><span>✓ 行った！（' + esc(md(v)) + '）</span></div>'
+        : v
         ? '<button class="stampBtn on" data-id="' + esc(s.id) + '"><span>✓ 行った！（' + esc(md(v)) + '）</span><span class="undo">取り消す</span></button>'
         : '<button class="stampBtn" data-id="' + esc(s.id) + '">行ったよスタンプを押す</button>';
     }
@@ -411,7 +413,8 @@
   // ---------- 行ったよスタンプ ----------
   // 押したスポットと日付を、この端末の中に旅行ごとに保存する（{ スポットのid: "2027-06-13" }）
   // データファイルのスポットに "visited": "日付" があれば、最初からスタンプ済み（みんなの端末で同じ）。
-  // この端末で取り消したときは、端末側に false を覚えておく
+  // この端末で取り消したときは、端末側に false を覚えておく。
+  // 過去の旅行の確定スポットは、いつも「訪れた日」のスタンプ（取り消し不可、端末の記録より優先）
   let visited = {};   // 画面に出すスタンプ（データ＋この端末）
   let mine = {};      // この端末で押した・取り消した分
   const visitKey = () => 'tripmap-visited:' + trip.id;
@@ -420,7 +423,15 @@
     visited = {};
     spots.forEach(s => { if (s.visited) visited[s.id] = s.visited; });
     Object.keys(mine).forEach(id => { if (mine[id]) visited[id] = mine[id]; else delete visited[id]; });
+    spots.forEach(s => { if (locked(s)) visited[s.id] = s.visited || tripDay(s); });
   }
+  // スポットを訪れた日：スポットの日程のうち旅行の最初の日（日程がなければ旅行の初日）
+  function tripDay(s) {
+    const ds = trip.dates || [];
+    const hit = ds.find(d => (s.days || []).includes(Number(d.split('-')[2])));
+    return hit || ds[0] || Trips.today();
+  }
+  const locked = s => stampable(s) && s.status === 'fixed' && Trips.isPast(trip);
   function saveVisited() { try { localStorage.setItem(visitKey(), JSON.stringify(mine)); } catch (e) { /* noop */ } }
   // 宿・駅・空港はスタンプの対象外
   const stampable = s => !['stay', 'station', 'transport'].includes(s.type);
@@ -428,9 +439,9 @@
 
   function toggleStamp(id) {
     const s = spots.find(x => x.id === id);
-    if (!s || !stampable(s)) return;
+    if (!s || !stampable(s) || locked(s)) return;
     if (visited[id]) { delete visited[id]; mine[id] = s.visited ? false : undefined; }
-    else { visited[id] = Trips.today(); mine[id] = visited[id]; }
+    else { visited[id] = Trips.isPast(trip) ? tripDay(s) : Trips.today(); mine[id] = visited[id]; }
     if (mine[id] === undefined) delete mine[id];
     saveVisited();
     const m = markers[id];

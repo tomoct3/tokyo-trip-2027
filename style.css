@@ -240,3 +240,4 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 8px 0; }
 #countPill .cdMain { font-size: 13px; font-weight: 700; white-space: nowrap; }
 #countPill .cdMain b { font-size: 20px; }
 #countPill .cdSub { font-size: 11px; color: var(--muted); font-weight: 600; white-space: nowrap; }
+.stampBtn.fixedStamp { justify-content: center; }
