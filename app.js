@@ -1,4 +1,4 @@
-// 東京旅行マップ：スポットは spots.json に書いてあります
+// 旅行マップ：旅行の一覧は trips.json、各旅行のスポットは trips.json の data に書いたファイル（東京は spots.json）
 (function () {
   'use strict';
 
@@ -11,7 +11,10 @@
     station:   { label: '駅',            char: '駅', color: 'var(--station)' },
     transport: { label: '空港',          char: '空', color: 'var(--transport)' }
   };
-  const DAY_LABEL = { 12: '12日(土)', 13: '13日(日)', 14: '14日(月)' };
+  let trip = null;        // 表示中の旅行（trips.json の1件）
+  let tripList = null;    // trips.json 全体
+  let dayList = [];       // 旅行の日付（Trips.days の結果）
+  const DAY_LABEL = {};   // 12 → '12日(土)'
 
   const state = { day: 'all', fixedOnly: false, pair: null }; // pair: null | {from} | {from,to}
   let spots = [];
@@ -20,13 +23,17 @@
   const markers = {};
 
   // 前回の表示設定を覚えておく（使えない環境では無視）
-  try {
-    const saved = JSON.parse(localStorage.getItem('tripmap-view') || '{}');
-    if (saved.day) state.day = saved.day;
-    if (saved.fixedOnly) state.fixedOnly = true;
-  } catch (e) { /* noop */ }
+  // 東京旅行はこれまでと同じ保存場所、ほかの旅行は旅行ごとに分けて覚える
+  const viewKey = () => (trip && trip.id !== 'tokyo-2027-06' ? 'tripmap-view:' + trip.id : 'tripmap-view');
+  function loadView() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(viewKey()) || '{}');
+      if (saved.day && (saved.day === 'all' || DAY_LABEL[saved.day])) state.day = saved.day;
+      if (saved.fixedOnly) state.fixedOnly = true;
+    } catch (e) { /* noop */ }
+  }
   function saveView() {
-    try { localStorage.setItem('tripmap-view', JSON.stringify({ day: state.day, fixedOnly: state.fixedOnly })); } catch (e) { /* noop */ }
+    try { localStorage.setItem(viewKey(), JSON.stringify({ day: state.day, fixedOnly: state.fixedOnly })); } catch (e) { /* noop */ }
   }
 
   const map = L.map('map', { zoomControl: false, tap: true }).setView([35.70, 139.74], 11);
@@ -37,7 +44,7 @@
 
   // ---------- 行き方リンク ----------
   // 宿の正確な住所は公開ファイルに書かず、このiPhoneの中だけに保存している（編集ページで設定）
-  function stayAddress() { try { return localStorage.getItem('tripmap-stay-address') || ''; } catch (e) { return ''; } }
+  function stayAddress() { try { return (trip && localStorage.getItem(Trips.stayKey(trip))) || ''; } catch (e) { return ''; } }
   // 住所が分かっているスポットは、行き方を住所で開く（ピンの位置より正確）
   const ll = s => (home && s.id === home.id && stayAddress()) ? encodeURIComponent(stayAddress())
     : s.address ? encodeURIComponent(s.address) : s.lat + ',' + s.lng;
@@ -128,12 +135,13 @@
     const vis = spots.filter(visible);
     const dayText = state.day === 'all' ? '全部' : DAY_LABEL[state.day];
     document.getElementById('drawerTitle').textContent = 'スポット ' + vis.length + '件' + (state.fixedOnly ? '（確定だけ）' : '');
-    if (!vis.length) { box.innerHTML = '<p class="empty">表示できるスポットがありません</p>'; return; }
+    if (!vis.length && !docs.length) { box.innerHTML = '<p class="empty">' + (spots.length ? '表示できるスポットがありません' : 'この旅行にはまだスポットがありません') + '</p>'; return; }
     // 確定は日程別（複数日のスポットは各日に出す）、候補はまとめて
     const fixed = vis.filter(s => s.status === 'fixed');
-    const dayKeys = state.day === 'all' ? [12, 13, 14] : [Number(state.day)];
-    const groups = dayKeys.map(d => ({ label: '確定・' + DAY_LABEL[d], day: d, items: fixed.filter(s => (s.days || []).includes(d)) }));
-    groups.push({ label: '確定・日程未定', items: fixed.filter(s => !(s.days || []).length) });
+    const dayKeys = state.day === 'all' ? dayList : dayList.filter(d => d.key === Number(state.day));
+    const groups = dayKeys.map(d => ({ label: '確定・' + d.label, cls: d.cls, items: fixed.filter(s => (s.days || []).includes(d.key)) }));
+    // 日付が付いていない確定スポット（旅行の日付にない日だけが付いているものも含む）
+    groups.push({ label: '確定・日程未定', items: fixed.filter(s => !(s.days || []).some(k => DAY_LABEL[k])) });
     groups.push({ label: '候補', items: vis.filter(s => s.status !== 'fixed') });
     let h = '';
     // 資料（作成してもらったページへのリンク）
@@ -147,7 +155,7 @@
     groups.forEach(g => {
       if (!g.items.length) return;
       g.items = g.items.slice().sort((a, b) => GROUP_ORDER.indexOf(a.type) - GROUP_ORDER.indexOf(b.type));
-      h += '<div class="grp ' + (g.label === '候補' ? 'cand' : 'fixed') + (g.day ? ' d' + g.day : '') + '"><span>' + g.label + '</span><span class="cnt">' + g.items.length + '件</span></div>';
+      h += '<div class="grp ' + (g.label === '候補' ? 'cand' : 'fixed') + (g.cls ? ' ' + g.cls : '') + '"><span>' + g.label + '</span><span class="cnt">' + g.items.length + '件</span></div>';
       g.items.forEach(s => {
         const t = TYPES[s.type] || TYPES.art;
         const tag = state.pair && state.pair.from && state.pair.from.id === s.id ? '出発'
@@ -167,6 +175,8 @@
     listBtn.classList.toggle('on', open);
     if (open) {
       document.getElementById('legend').hidden = true;
+    } else {
+      openPicker(false);
     }
   }
   listBtn.addEventListener('click', () => openDrawer(!drawer.classList.contains('open')));
@@ -263,11 +273,59 @@
   }
 
   // ---------- 上部の切り替え ----------
-  const tabs = document.querySelectorAll('.tabs button');
-  function syncTabs() { tabs.forEach(b => b.classList.toggle('on', b.dataset.day === String(state.day))); }
-  tabs.forEach(b => b.addEventListener('click', () => {
+  // 日付のボタンは旅行の日付から作る（地図の上とリストの中の2か所）
+  function buildTabs() {
+    let top = '<button data-day="all">全部</button>', inList = top;
+    dayList.forEach(d => {
+      top += '<button data-day="' + d.key + '">' + d.key + '日<span class="wd"> ' + d.wd + '</span></button>';
+      inList += '<button data-day="' + d.key + '" class="' + d.cls + '">' + d.key + '日<span class="wd">(' + d.wd + ')</span></button>';
+    });
+    document.getElementById('mapTabs').innerHTML = top;
+    document.getElementById('listTabs').innerHTML = inList;
+  }
+  function syncTabs() { document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.day === String(state.day))); }
+  ['mapTabs', 'listTabs'].forEach(id => document.getElementById(id).addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
     state.day = b.dataset.day; syncTabs(); saveView(); render(true);
   }));
+
+  // ---------- 旅行の切り替え ----------
+  const tripBtn = document.getElementById('tripBtn');
+  const tripPicker = document.getElementById('tripPicker');
+  function showTrip() {
+    document.getElementById('tripName').textContent = trip.title;
+    document.getElementById('tripPeriod').textContent = Trips.periodText(trip);
+    document.title = trip.title + 'の地図';
+  }
+  function renderPicker() {
+    const now = tripList.trips.filter(t => !Trips.isPast(t));
+    const past = tripList.trips.filter(t => Trips.isPast(t)).reverse(); // 新しい順
+    let h = '';
+    [['これからの旅行', now], ['過去の旅行', past]].forEach(([label, arr]) => {
+      if (!arr.length) return;
+      h += '<div class="grp ' + (label === '過去の旅行' ? 'past' : 'doc') + '"><span>' + label + '</span><span class="cnt">' + arr.length + '件</span></div>';
+      arr.forEach(t => {
+        h += '<a class="item trip' + (t.id === trip.id ? ' picked' : '') + '" href="./?trip=' + encodeURIComponent(t.id) + '" data-id="' + esc(t.id) + '"><span><div class="t">' + esc(t.title) +
+          (t.id === trip.id ? '<span class="tag">表示中</span>' : '') + '</div><div class="m">' + esc(Trips.periodText(t)) + '</div></span></a>';
+      });
+    });
+    tripPicker.innerHTML = h;
+  }
+  function openPicker(open) {
+    tripPicker.hidden = !open;
+    tripBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    tripBtn.classList.toggle('on', open);
+    document.getElementById('spotList').hidden = open;
+    document.getElementById('listTabs').hidden = open;
+  }
+  tripBtn.addEventListener('click', () => { if (tripList) { renderPicker(); openPicker(tripPicker.hidden); } });
+  tripPicker.addEventListener('click', e => {
+    const a = e.target.closest('a.trip'); if (!a) return;
+    e.preventDefault();
+    if (a.dataset.id === trip.id) { openPicker(false); return; }
+    Trips.remember(a.dataset.id);
+    location.href = './?trip=' + encodeURIComponent(a.dataset.id);
+  });
   const fixedOnly = document.getElementById('fixedOnly');
   fixedOnly.addEventListener('change', () => { state.fixedOnly = fixedOnly.checked; saveView(); render(true); });
 
@@ -282,8 +340,9 @@
   // 中身が1つでも違えば「新しい版があります」と更新ボタンを出す。
   // spots.json は edit.html からも書き換わるので、スポットの変更も「新しい版」に含める。
   const APP_FILES = [location.pathname.endsWith('/') ? './' : 'index.html', 'app.js', 'style.css'];
-  const ALL_FILES = ['./', 'index.html', 'app.js', 'style.css', 'spots.json', 'manifest.webmanifest', 'edit.html'];
-  let loadedSpotsText = null;   // 今画面に出しているスポットデータ
+  const ALL_FILES = ['./', 'index.html', 'app.js', 'style.css', 'trips.js', 'trips.json', 'manifest.webmanifest', 'edit.html'];
+  let loadedSpotsText = null;
+  let loadedTripsText = null;   // 今の旅行一覧（trips.json）   // 今画面に出しているスポットデータ
   let loadedAppTexts = null;    // 手元に覚えているアプリのファイル
   let lastCheck = 0, checking = false;
   const updateBar = document.getElementById('updateBar');
@@ -299,9 +358,9 @@
       ? Promise.resolve(loadedAppTexts)
       : Promise.all(APP_FILES.map(f => getText(f, 'force-cache'))).then(t => (loadedAppTexts = t));
     appTexts
-      .then(mine => Promise.all([...APP_FILES, 'spots.json'].map(f => getText(f, 'no-store')))
+      .then(mine => Promise.all([...APP_FILES, trip.data, 'trips.json'].map(f => getText(f, 'no-store')))
         .then(latest => {
-          const mineAll = [...mine, loadedSpotsText];
+          const mineAll = [...mine, loadedSpotsText, loadedTripsText];
           // 通信できなかったファイル（null）は比べない
           const changed = latest.some((t, i) => t !== null && mineAll[i] !== null && t !== mineAll[i]);
           if (changed) updateBar.hidden = false;
@@ -317,7 +376,7 @@
   document.getElementById('refresh').addEventListener('click', () => {
     const btn = document.getElementById('refresh');
     btn.textContent = '更新中…'; btn.disabled = true;
-    Promise.all(ALL_FILES.map(f => fetch(f, { cache: 'reload' }).catch(() => null)))
+    Promise.all(ALL_FILES.concat(trip.data).map(f => fetch(f, { cache: 'reload' }).catch(() => null)))
       .then(() => { location.reload(); });
   });
 
@@ -335,7 +394,20 @@
   });
 
   // ---------- データ読み込み ----------
-  fetch('spots.json', { cache: 'no-cache' })
+  fetch('trips.json', { cache: 'no-cache' })
+    .then(r => (r.ok ? r.text() : null)).catch(() => null)
+    .then(text => {
+      loadedTripsText = text;
+      tripList = Trips.fromText(text);
+      trip = Trips.pick(tripList);
+      dayList = Trips.days(trip);
+      dayList.forEach(d => { DAY_LABEL[d.key] = d.label; });
+      loadView();
+      buildTabs();
+      showTrip();
+      if (trip.center) map.setView(trip.center, trip.zoom || 12);
+      return fetch(trip.data, { cache: 'no-cache' });
+    })
     .then(r => r.text())
     .then(text => {
       loadedSpotsText = text;
@@ -356,5 +428,5 @@
       render(true);
       checkForUpdate(true);
     })
-    .catch(() => alert('スポットのデータを読み込めませんでした。通信状況を確認して開き直してください。'));
+    .catch(e => { console.error(e); alert('スポットのデータを読み込めませんでした。通信状況を確認して開き直してください。'); });
 })();

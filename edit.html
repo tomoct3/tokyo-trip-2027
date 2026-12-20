@@ -13,6 +13,7 @@
   .page { max-width: 560px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 10px) 16px calc(env(safe-area-inset-bottom) + 100px); }
   .top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
   .top h1 { font-size: 18px; margin: 0; }
+  .tripLabel { display: block; font-size: 13px; font-weight: 600; color: var(--muted); margin-top: 2px; }
   .back { color: var(--accent); text-decoration: none; font-size: 15px; white-space: nowrap; }
   .card { border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin: 10px 0; }
   .card h2 { font-size: 15px; margin: 0 0 6px; }
@@ -43,7 +44,7 @@
 <body>
 <div class="page">
   <div class="top">
-    <h1>確定と日程の編集</h1>
+    <h1>確定と日程の編集<span class="tripLabel" id="tripLabel"></span></h1>
     <a class="back" href="./">‹ 地図へ戻る</a>
   </div>
 
@@ -77,17 +78,18 @@
   <button class="b primary" id="saveBtn" disabled>保存</button>
 </div>
 
+<script src="trips.js"></script>
 <script>
 (function () {
   'use strict';
-  const OWNER = 'tomoct3', REPO = 'tokyo-trip-2027', PATH = 'spots.json', BRANCH = 'main';
-  const API = 'https://api.github.com/repos/' + OWNER + '/' + REPO + '/contents/' + PATH;
+  // 編集するのは、地図で今表示している旅行のファイル（東京は spots.json）
+  const OWNER = 'tomoct3', REPO = 'tokyo-trip-2027', BRANCH = 'main';
+  let PATH = 'spots.json', API = '', trip = null, DAYS = [], STAY_KEY = 'tripmap-stay-address';
   const TYPES = {
     venue: ['会', 'var(--venue)'], stay: ['宿', 'var(--stay)'], art: ['美', 'var(--art)'],
     food: ['食', 'var(--food)'], shop: ['店', 'var(--shop)'], station: ['駅', 'var(--station)'], transport: ['空', 'var(--transport)']
   };
   const ORDER = ['venue', 'stay', 'transport', 'station', 'art', 'food', 'shop'];
-  const DAYS = [12, 13, 14];
 
   let data = null, original = null, sha = null;
   const $ = id => document.getElementById(id);
@@ -123,6 +125,7 @@
   }
 
   function load() {
+    if (!trip) return; // 旅行の一覧を読み込み中
     $('list').innerHTML = '<p class="hint">読み込み中…</p>';
     const fromGitHub = getToken()
       ? fetch(API + '?ref=' + BRANCH + '&t=' + Date.now(), { headers: headers(), cache: 'no-store' }).then(r => {
@@ -135,7 +138,7 @@
         setMsg('鍵が使えないようです（期限切れか、権限の設定違いかもしれません）。鍵を消して入れ直してください。', 'ng');
       }
       sha = null;
-      return fetch('spots.json', { cache: 'reload' }).then(r => r.json());
+      return fetch(PATH, { cache: 'reload' }).then(r => r.json());
     }).then(d => {
       data = d; original = snapshot();
       render(); updateMsg();
@@ -145,7 +148,7 @@
   function render() {
     const spots = data.spots.slice().sort((a, b) => ORDER.indexOf(a.type) - ORDER.indexOf(b.type));
     const fixed = spots.filter(s => s.status === 'fixed'), cand = spots.filter(s => s.status !== 'fixed');
-    let h = '';
+    let h = spots.length ? '' : '<p class="hint">この旅行にはまだスポットがありません。スポットの追加はClaudeに頼んでください。</p>';
     [['確定', fixed], ['候補', cand]].forEach(([label, arr]) => {
       if (!arr.length) return;
       h += '<p class="grpTitle">' + label + '（' + arr.length + '件）</p>';
@@ -159,7 +162,8 @@
           '<label><input type="radio" name="st-' + esc(s.id) + '" value="fixed"' + (s.status === 'fixed' ? ' checked' : '') + '>確定</label>' +
           '<label><input type="radio" name="st-' + esc(s.id) + '" value="candidate"' + (s.status !== 'fixed' ? ' checked' : '') + '>候補</label>' +
           '<span class="sep"></span>' +
-          DAYS.map(d => '<label><input type="checkbox" value="' + d + '"' + (days.includes(d) ? ' checked' : '') + '>' + d + '日</label>').join('') +
+          (DAYS.length ? DAYS.map(d => '<label><input type="checkbox" value="' + d.key + '"' + (days.includes(d.key) ? ' checked' : '') + '>' + d.key + '日</label>').join('')
+            : '<span class="hint">日付は旅行の日程が決まると選べます</span>') +
           '</div>' +
           '<textarea class="memo" rows="2" placeholder="メモ（URLはリンクになります）">' + esc(s.memo || '') + '</textarea>' +
           '</div>';
@@ -179,7 +183,10 @@
       s.status = e.target.value;
       row.querySelector('.dot').classList.toggle('cand', s.status !== 'fixed');
     } else {
-      s.days = [...row.querySelectorAll('input[type=checkbox]:checked')].map(i => Number(i.value)).sort();
+      // 旅行の日付の順に並べる（旅行の日付にない日が付いていたら、そのまま残す）
+      const picked = [...row.querySelectorAll('input[type=checkbox]:checked')].map(i => Number(i.value));
+      const keys = DAYS.map(d => d.key);
+      s.days = keys.filter(k => picked.includes(k)).concat((s.days || []).filter(k => !keys.includes(k)));
     }
     markChanged(); updateMsg();
   });
@@ -248,22 +255,31 @@
   window.addEventListener('beforeunload', e => { if (data && changedIds().length) { e.preventDefault(); e.returnValue = ''; } });
 
   // 宿の住所（この端末だけ）
-  function getAddr() { try { return localStorage.getItem('tripmap-stay-address') || ''; } catch (e) { return ''; } }
+  function getAddr() { try { return localStorage.getItem(STAY_KEY) || ''; } catch (e) { return ''; } }
   function showAddr() {
     const a = getAddr(); $('addrInput').value = a;
     $('addrState').textContent = a ? '保存済みです。消すときは欄を空にして「保存」を押してください。' : 'まだ入っていません。';
   }
   $('addrSave').addEventListener('click', () => {
     const a = $('addrInput').value.trim();
-    try { a ? localStorage.setItem('tripmap-stay-address', a) : localStorage.removeItem('tripmap-stay-address'); }
+    try { a ? localStorage.setItem(STAY_KEY, a) : localStorage.removeItem(STAY_KEY); }
     catch (e) { alert('このブラウザでは保存できません'); return; }
     showAddr();
     $('addrState').textContent = a ? '保存しました。地図に戻ると、行き方がこの住所で開きます。' : '住所を消しました。';
   });
-  showAddr();
 
   showTokenState();
-  load();
+  Trips.load().then(list => {
+    trip = Trips.pick(list);
+    PATH = trip.data;
+    API = 'https://api.github.com/repos/' + OWNER + '/' + REPO + '/contents/' + PATH;
+    DAYS = Trips.days(trip);
+    STAY_KEY = Trips.stayKey(trip);
+    $('tripLabel').textContent = trip.title + (Trips.periodText(trip) ? '（' + Trips.periodText(trip) + '）' : '');
+    document.title = '確定と日程の編集（' + trip.title + '）';
+    showAddr();
+    load();
+  });
 })();
 </script>
 </body>
