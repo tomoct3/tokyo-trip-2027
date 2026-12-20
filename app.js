@@ -410,12 +410,18 @@
 
   // ---------- 行ったよスタンプ ----------
   // 押したスポットと日付を、この端末の中に旅行ごとに保存する（{ スポットのid: "2027-06-13" }）
-  let visited = {};
+  // データファイルのスポットに "visited": "日付" があれば、最初からスタンプ済み（みんなの端末で同じ）。
+  // この端末で取り消したときは、端末側に false を覚えておく
+  let visited = {};   // 画面に出すスタンプ（データ＋この端末）
+  let mine = {};      // この端末で押した・取り消した分
   const visitKey = () => 'tripmap-visited:' + trip.id;
   function loadVisited() {
-    try { visited = JSON.parse(localStorage.getItem(visitKey()) || '{}') || {}; } catch (e) { visited = {}; }
+    try { mine = JSON.parse(localStorage.getItem(visitKey()) || '{}') || {}; } catch (e) { mine = {}; }
+    visited = {};
+    spots.forEach(s => { if (s.visited) visited[s.id] = s.visited; });
+    Object.keys(mine).forEach(id => { if (mine[id]) visited[id] = mine[id]; else delete visited[id]; });
   }
-  function saveVisited() { try { localStorage.setItem(visitKey(), JSON.stringify(visited)); } catch (e) { /* noop */ } }
+  function saveVisited() { try { localStorage.setItem(visitKey(), JSON.stringify(mine)); } catch (e) { /* noop */ } }
   // 宿・駅・空港はスタンプの対象外
   const stampable = s => !['stay', 'station', 'transport'].includes(s.type);
   const md = d => { const [, m, dd] = String(d).split('-').map(Number); return m + '/' + dd; };
@@ -423,7 +429,9 @@
   function toggleStamp(id) {
     const s = spots.find(x => x.id === id);
     if (!s || !stampable(s)) return;
-    if (visited[id]) delete visited[id]; else visited[id] = Trips.today();
+    if (visited[id]) { delete visited[id]; mine[id] = s.visited ? false : undefined; }
+    else { visited[id] = Trips.today(); mine[id] = visited[id]; }
+    if (mine[id] === undefined) delete mine[id];
     saveVisited();
     const m = markers[id];
     m.setIcon(iconFor(s, isSelected(s), !!visited[id]));

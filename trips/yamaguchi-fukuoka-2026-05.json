@@ -38,7 +38,8 @@
       "lat": 34.235,
       "lng": 131.306,
       "memo": "広島（大町駅）から車で約2時間。",
-      "url": "https://karusuto.com"
+      "url": "https://karusuto.com",
+      "visited": "2026-05-22"
     },
     {
       "id": "chofu",
@@ -51,7 +52,8 @@
       "lat": 34.0075,
       "lng": 130.988,
       "memo": "お土産屋さんに猫ちゃんいた",
-      "url": "https://shimonoseki-kgb.jp/course/"
+      "url": "https://shimonoseki-kgb.jp/course/",
+      "visited": "2026-05-22"
     },
     {
       "id": "yasumori",
@@ -64,7 +66,8 @@
       "lat": 33.9965,
       "lng": 130.985,
       "memo": "22日 18:00に席を予約して行った。ピンの位置はおおよそです。",
-      "url": "https://www.y-yasumori.com/sp_choufu.html"
+      "url": "https://www.y-yasumori.com/sp_choufu.html",
+      "visited": "2026-05-22"
     },
     {
       "id": "karato",
@@ -78,7 +81,8 @@
       "lat": 33.957,
       "lng": 130.944,
       "memo": "金・土曜の9:00〜15:00。2日とも行った。市場内のお店「みちなか」も候補だった。",
-      "url": "https://www.karatoichiba.com/"
+      "url": "https://www.karatoichiba.com/",
+      "visited": "2026-05-22"
     },
     {
       "id": "kaikyokan",
@@ -91,7 +95,8 @@
       "lat": 33.9555,
       "lng": 130.9425,
       "memo": "唐戸市場のすぐ隣の水族館。\nhttps://www.kaikyokan.com/",
-      "url": "https://www.kaikyokan.com/"
+      "url": "https://www.kaikyokan.com/",
+      "visited": "2026-05-22"
     },
     {
       "id": "tsunoshima",
@@ -117,7 +122,8 @@
       "lat": 33.9455,
       "lng": 130.962,
       "memo": "唐戸から約20分。\nhttps://www.mojiko.info/",
-      "url": "https://mojiko-retoro9.jp/fun/"
+      "url": "https://mojiko-retoro9.jp/fun/",
+      "visited": "2026-05-23"
     },
     {
       "id": "dazaifu",
@@ -130,7 +136,8 @@
       "lat": 33.5215,
       "lng": 130.535,
       "memo": "https://www.dazaifutenmangu.or.jp/",
-      "url": "https://www.dazaifutenmangu.or.jp/"
+      "url": "https://www.dazaifutenmangu.or.jp/",
+      "visited": "2026-05-23"
     },
     {
       "id": "umegae",
@@ -142,7 +149,8 @@
       ],
       "lat": 33.5205,
       "lng": 130.5335,
-      "memo": "太宰府天満宮の参道のお店。"
+      "memo": "太宰府天満宮の参道のお店。",
+      "visited": "2026-05-23"
     },
     {
       "id": "loopabread",
@@ -155,7 +163,8 @@
       "lat": 33.5195,
       "lng": 130.531,
       "memo": "パン屋さん。太宰府駅の近く（ピンの位置はおおよそです）。",
-      "url": "https://www.instagram.com/loopabread/"
+      "url": "https://www.instagram.com/loopabread/",
+      "visited": "2026-05-23"
     },
     {
       "id": "kyuhaku",
@@ -169,7 +178,8 @@
       "lng": 130.5385,
       "memo": "太宰府天満宮のすぐ隣。",
       "url": "https://www.kyuhaku.jp/",
-      "address": "福岡県太宰府市石坂4-7-2"
+      "address": "福岡県太宰府市石坂4-7-2",
+      "visited": "2026-05-23"
     }
   ]
 }
