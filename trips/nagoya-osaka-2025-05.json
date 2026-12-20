@@ -61,6 +61,7 @@
       "type": "station",
       "status": "fixed",
       "days": [
+        25,
         26
       ],
       "lat": 34.7334,
@@ -71,24 +72,22 @@
       "id": "atsuta",
       "name": "熱田神宮",
       "type": "sight",
-      "status": "candidate",
+      "status": "fixed",
       "days": [
-        24,
-        25
+        24
       ],
       "lat": 35.1283,
       "lng": 136.9087,
-      "memo": "",
+      "memo": "https://www.atsutajingu.or.jp/",
       "url": "https://www.atsutajingu.or.jp/"
     },
     {
       "id": "nagaya",
       "name": "あつたnagAya",
       "type": "shop",
-      "status": "candidate",
+      "status": "fixed",
       "days": [
-        24,
-        25
+        24
       ],
       "lat": 35.1258,
       "lng": 136.9093,
@@ -99,14 +98,13 @@
       "id": "aquarium",
       "name": "名古屋港水族館",
       "type": "sight",
-      "status": "candidate",
+      "status": "fixed",
       "days": [
-        24,
         25
       ],
       "lat": 35.091,
       "lng": 136.878,
-      "memo": "",
+      "memo": "https://nagoyaaqua.jp/",
       "url": "https://nagoyaaqua.jp/"
     },
     {
@@ -153,10 +151,9 @@
       "id": "furaibou",
       "name": "風来坊",
       "type": "food",
-      "status": "candidate",
+      "status": "fixed",
       "days": [
-        24,
-        25
+        24
       ],
       "lat": 35.1695,
       "lng": 136.9055,
@@ -169,7 +166,6 @@
       "type": "art",
       "status": "candidate",
       "days": [
-        25,
         26
       ],
       "lat": 34.7065,
@@ -219,10 +215,9 @@
       "id": "fountainboy",
       "name": "THE FOUNTAIN BOY（噴水小僧）",
       "type": "art",
-      "status": "candidate",
+      "status": "fixed",
       "days": [
-        25,
-        26
+        25
       ],
       "lat": 34.703,
       "lng": 135.4945,
