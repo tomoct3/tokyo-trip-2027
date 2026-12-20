@@ -1,0 +1,22 @@
+{
+  "default": "tokyo-2027-06",
+  "trips": [
+    {
+      "id": "tokyo-2027-06",
+      "title": "東京・Radiohead",
+      "dates": ["2027-06-12", "2027-06-13", "2027-06-14"],
+      "data": "spots.json",
+      "center": [35.70, 139.74],
+      "zoom": 11
+    },
+    {
+      "id": "kyoto-2027-03",
+      "title": "京都",
+      "period": "2027年3月・日程未定",
+      "dates": [],
+      "data": "trips/kyoto-2027-03.json",
+      "center": [35.0036, 135.7681],
+      "zoom": 13
+    }
+  ]
+}

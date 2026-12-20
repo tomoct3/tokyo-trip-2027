@@ -37,6 +37,10 @@ button { font: inherit; color: inherit; }
   display: flex; gap: 8px; align-items: center; justify-content: space-between;
 }
 .tabs { display: flex; gap: 4px; background: var(--chip); border-radius: 10px; padding: 3px; }
+/* 日数が多い旅行では、上の日付ボタンを横にスクロールできるようにする */
+#mapTabs { min-width: 0; overflow-x: auto; scrollbar-width: none; }
+#mapTabs::-webkit-scrollbar { display: none; }
+#mapTabs button { flex: none; }
 .tabs button { border: 0; background: transparent; padding: 6px 8px; border-radius: 8px; font-size: 14px; white-space: nowrap; }
 .tabs button.on { background: var(--bg); box-shadow: 0 1px 3px rgba(0,0,0,.18); font-weight: 600; }
 .toggle { font-size: 13px; white-space: nowrap; display: flex; align-items: center; gap: 4px; }
@@ -138,9 +142,10 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 8px 0; }
 .grp { display: flex; justify-content: space-between; align-items: center; padding: 8px 14px; font-size: 14px; font-weight: 700;
   position: sticky; top: 0; z-index: 1; background: var(--fg); color: var(--bg); letter-spacing: .02em; }
 .grp .cnt { font-size: 12px; font-weight: 600; opacity: .75; }
-.grp.d12 { background: #2f6fd1; color: #fff; }  /* 土曜は青 */
-.grp.d13 { background: #d1342f; color: #fff; }  /* 日曜は赤 */
-.grp.d14 { background: #3a3a3c; color: #fff; }  /* 月曜は濃いグレー */
+.grp.sat { background: #2f6fd1; color: #fff; }  /* 土曜は青 */
+.grp.sun { background: #d1342f; color: #fff; }  /* 日曜は赤 */
+.grp.wkd { background: #3a3a3c; color: #fff; }  /* 平日は濃いグレー */
+.grp.past { background: #8e8e93; color: #fff; }
 .grp.doc { background: #4a5866; color: #fff; }
 .grp.cand { background: #2e7d4f; color: #fff; }  /* 候補は緑 */
 .item { display: flex; gap: 10px; align-items: flex-start; width: 100%; text-align: left; border: 0; background: none; padding: 10px 14px; border-bottom: 1px solid var(--line); }
@@ -170,7 +175,17 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 8px 0; }
 .tabs.dtabs .wd { display: inline !important; font-size: 11px; }
 .tabs.dtabs button.on { color: #fff; box-shadow: none; }
 .tabs.dtabs button.on[data-day="all"] { background: var(--fg); color: var(--bg); }
-.tabs.dtabs button.on.d12 { background: #2f6fd1; }
-.tabs.dtabs button.on.d13 { background: #d1342f; }
-.tabs.dtabs button.on.d14 { background: #3a3a3c; }
+.tabs.dtabs button.on.sat { background: #2f6fd1; }
+.tabs.dtabs button.on.sun { background: #d1342f; }
+.tabs.dtabs button.on.wkd { background: #3a3a3c; }
 .docIcon { flex: none; width: 26px; display: flex; justify-content: center; color: var(--muted); padding-top: 1px; }
+
+/* 旅行の切り替え（リストの一番上） */
+.tripBtn { display: flex; align-items: baseline; gap: 8px; width: 100%; border: 0; border-bottom: 1px solid var(--line);
+  background: var(--chip); padding: 10px 14px; text-align: left; }
+.tripBtn .tripName { font-size: 16px; font-weight: 700; }
+.tripBtn .tripPeriod { font-size: 12px; color: var(--muted); flex: 1; }
+.tripBtn .chev { font-size: 12px; color: var(--accent); font-weight: 600; white-space: nowrap; }
+.tripBtn.on .chev { color: var(--muted); }
+#tripPicker { overflow-y: auto; -webkit-overflow-scrolling: touch; flex: 1; }
+.item.trip { text-decoration: none; color: inherit; }
