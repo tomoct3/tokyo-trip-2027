@@ -28,9 +28,12 @@
   const viewKey = () => (trip && trip.id !== 'tokyo-2027-06' ? 'tripmap-view:' + trip.id : 'tripmap-view');
   function loadView() {
     try {
-      const saved = JSON.parse(localStorage.getItem(viewKey()) || '{}');
+      const raw = localStorage.getItem(viewKey());
+      const saved = JSON.parse(raw || '{}');
       if (saved.day && (saved.day === 'all' || DAY_LABEL[saved.day])) state.day = saved.day;
       if (saved.fixedOnly) state.fixedOnly = true;
+      // 過去の旅行は、はじめて開いたときは「確定だけ」（行った場所だけ）にする
+      if (raw === null && Trips.isPast(trip)) state.fixedOnly = true;
     } catch (e) { /* noop */ }
   }
   function saveView() {
@@ -325,6 +328,16 @@
     e.preventDefault();
     if (a.dataset.id === trip.id) { openPicker(false); return; }
     Trips.remember(a.dataset.id);
+    // リストから過去の旅行を選んだときは、いつも「確定だけ」で開く
+    const picked = tripList.trips.find(t => t.id === a.dataset.id);
+    if (picked && Trips.isPast(picked)) {
+      const key = 'tripmap-view:' + picked.id;
+      try {
+        const v = JSON.parse(localStorage.getItem(key) || '{}');
+        v.fixedOnly = true;
+        localStorage.setItem(key, JSON.stringify(v));
+      } catch (err) { /* noop */ }
+    }
     location.href = './?trip=' + encodeURIComponent(a.dataset.id);
   });
   const fixedOnly = document.getElementById('fixedOnly');
