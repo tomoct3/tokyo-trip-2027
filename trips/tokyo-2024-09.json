@@ -77,11 +77,9 @@
       "id": "roastery",
       "name": "スターバックス リザーブ ロースタリー 東京",
       "type": "food",
-      "status": "candidate",
+      "status": "fixed",
       "days": [
-        27,
-        28,
-        29
+        28
       ],
       "lat": 35.6493,
       "lng": 139.6927,
@@ -92,10 +90,9 @@
       "id": "seveille",
       "name": "パリセヴェイユ",
       "type": "food",
-      "status": "candidate",
+      "status": "fixed",
       "days": [
-        28,
-        29
+        28
       ],
       "lat": 35.6071,
       "lng": 139.6672,
