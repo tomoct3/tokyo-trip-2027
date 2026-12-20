@@ -40,7 +40,8 @@
       "lat": 35.189,
       "lng": 136.9025,
       "memo": "プレオープンイベント HANS ZIMMER LIVE。",
-      "url": "https://www.ig-arena.jp/"
+      "url": "https://www.ig-arena.jp/",
+      "visited": "2025-05-24"
     },
     {
       "id": "zeppnamba",
@@ -53,7 +54,8 @@
       "lat": 34.6595,
       "lng": 135.495,
       "memo": "26日 19:00からのライブ。帰りは地下鉄御堂筋線の大国町駅（徒歩6分）から新大阪へ。",
-      "url": "https://www.zepp.co.jp/hall/namba/"
+      "url": "https://www.zepp.co.jp/hall/namba/",
+      "visited": "2025-05-26"
     },
     {
       "id": "shinosaka",
@@ -79,7 +81,8 @@
       "lat": 35.1283,
       "lng": 136.9087,
       "memo": "https://www.atsutajingu.or.jp/",
-      "url": "https://www.atsutajingu.or.jp/"
+      "url": "https://www.atsutajingu.or.jp/",
+      "visited": "2025-05-24"
     },
     {
       "id": "nagaya",
@@ -92,7 +95,8 @@
       "lat": 35.1258,
       "lng": 136.9093,
       "memo": "熱田神宮の南側のお店が集まる場所。",
-      "url": "https://www.instagram.com/atsutanagaya/"
+      "url": "https://www.instagram.com/atsutanagaya/",
+      "visited": "2025-05-24"
     },
     {
       "id": "aquarium",
@@ -105,7 +109,8 @@
       "lat": 35.091,
       "lng": 136.878,
       "memo": "https://nagoyaaqua.jp/",
-      "url": "https://nagoyaaqua.jp/"
+      "url": "https://nagoyaaqua.jp/",
+      "visited": "2025-05-25"
     },
     {
       "id": "yabaton",
@@ -159,7 +164,8 @@
       "lng": 136.8803,
       "memo": "手羽先唐揚げ。名古屋駅の西側（太閤通口）の地下街エスカの中。",
       "url": "https://www.furaibou.com/",
-      "address": "愛知県名古屋市中村区椿町6-9 エスカ地下街"
+      "address": "愛知県名古屋市中村区椿町6-9 エスカ地下街",
+      "visited": "2025-05-24"
     },
     {
       "id": "ando",
@@ -223,7 +229,8 @@
       "lat": 34.703,
       "lng": 135.4945,
       "memo": "荒木飛呂彦のパブリックアート。大阪駅にかつてあった噴水小僧がテーマ。イノゲート大阪。ピンの位置はおおよそです。",
-      "url": "https://jptca.org/publicart559/"
+      "url": "https://jptca.org/publicart559/",
+      "visited": "2025-05-25"
     },
     {
       "id": "nagoyast",
@@ -250,7 +257,8 @@
       "lng": 135.5035,
       "memo": "吉本の劇場。",
       "url": "https://ngk.yoshimoto.co.jp/",
-      "address": "大阪府大阪市中央区難波千日前11-6"
+      "address": "大阪府大阪市中央区難波千日前11-6",
+      "visited": "2025-05-26"
     }
   ]
 }

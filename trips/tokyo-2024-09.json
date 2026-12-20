@@ -41,7 +41,8 @@
       "lat": 35.6267,
       "lng": 139.8851,
       "memo": "27日 19:30〜22:30の貸し切りパーティーに招待されて参加。",
-      "url": "https://www.tokyodisneyresort.jp/tds/"
+      "url": "https://www.tokyodisneyresort.jp/tds/",
+      "visited": "2024-09-27"
     },
     {
       "id": "ueshima",
@@ -55,7 +56,8 @@
       "lng": 139.7058,
       "memo": "28日 13:00〜14:00の入館で予約。",
       "url": "https://ueshima-museum.com/",
-      "address": "東京都渋谷区渋谷1-21-18"
+      "address": "東京都渋谷区渋谷1-21-18",
+      "visited": "2024-09-28"
     },
     {
       "id": "hermes",
@@ -84,7 +86,8 @@
       "lat": 35.6493,
       "lng": 139.6927,
       "memo": "中目黒。",
-      "url": "https://www.starbucks.co.jp/reserve/roastery/"
+      "url": "https://www.starbucks.co.jp/reserve/roastery/",
+      "visited": "2024-09-28"
     },
     {
       "id": "seveille",
@@ -97,7 +100,8 @@
       "lat": 35.6071,
       "lng": 139.6672,
       "memo": "自由が丘のケーキ屋さん。11:00〜19:00。モンブランは電話で予約するしくみだった。",
-      "address": "東京都目黒区自由が丘2-14-5"
+      "address": "東京都目黒区自由が丘2-14-5",
+      "visited": "2024-09-28"
     },
     {
       "id": "sunsun",
