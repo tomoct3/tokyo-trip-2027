@@ -20,7 +20,8 @@
       "type": "stay",
       "status": "fixed",
       "days": [
-        22
+        22,
+        23
       ],
       "lat": 33.991,
       "lng": 130.993,
@@ -30,10 +31,9 @@
       "id": "akiyoshidai",
       "name": "秋吉台カルスト展望台",
       "type": "sight",
-      "status": "candidate",
+      "status": "fixed",
       "days": [
-        22,
-        23
+        22
       ],
       "lat": 34.235,
       "lng": 131.306,
@@ -44,14 +44,13 @@
       "id": "chofu",
       "name": "城下町長府",
       "type": "sight",
-      "status": "candidate",
+      "status": "fixed",
       "days": [
-        22,
-        23
+        22
       ],
       "lat": 34.0075,
       "lng": 130.988,
-      "memo": "",
+      "memo": "https://shimonoseki-kgb.jp/course/%E5%9F%8E%E4%B8%8B%E7%94%BA%E9%95%B7%E5%BA%9C%E3%82%B3%E3%83%BC%E3%82%B9/",
       "url": "https://shimonoseki-kgb.jp/course/"
     },
     {
@@ -85,14 +84,13 @@
       "id": "kaikyokan",
       "name": "海響館",
       "type": "sight",
-      "status": "candidate",
+      "status": "fixed",
       "days": [
-        22,
-        23
+        22
       ],
       "lat": 33.9555,
       "lng": 130.9425,
-      "memo": "唐戸市場のすぐ隣の水族館。",
+      "memo": "唐戸市場のすぐ隣の水族館。\nhttps://www.kaikyokan.com/",
       "url": "https://www.kaikyokan.com/"
     },
     {
@@ -112,33 +110,33 @@
       "id": "mojiko",
       "name": "門司港レトロ",
       "type": "sight",
-      "status": "candidate",
+      "status": "fixed",
       "days": [
         23
       ],
       "lat": 33.9455,
       "lng": 130.962,
-      "memo": "唐戸から約20分。",
+      "memo": "唐戸から約20分。\nhttps://www.mojiko.info/",
       "url": "https://mojiko-retoro9.jp/fun/"
     },
     {
       "id": "dazaifu",
       "name": "太宰府天満宮",
       "type": "sight",
-      "status": "candidate",
+      "status": "fixed",
       "days": [
         23
       ],
       "lat": 33.5215,
       "lng": 130.535,
-      "memo": "",
+      "memo": "https://www.dazaifutenmangu.or.jp/",
       "url": "https://www.dazaifutenmangu.or.jp/"
     },
     {
       "id": "umegae",
       "name": "梅ヶ枝餅（やす武・かさの家・かのや）",
       "type": "food",
-      "status": "candidate",
+      "status": "fixed",
       "days": [
         23
       ],
@@ -150,7 +148,7 @@
       "id": "loopabread",
       "name": "Loop a Bread",
       "type": "food",
-      "status": "candidate",
+      "status": "fixed",
       "days": [
         23
       ],
