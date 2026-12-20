@@ -414,7 +414,7 @@
   // 押したスポットと日付を、この端末の中に旅行ごとに保存する（{ スポットのid: "2027-06-13" }）
   // データファイルのスポットに "visited": "日付" があれば、最初からスタンプ済み（みんなの端末で同じ）。
   // この端末で取り消したときは、端末側に false を覚えておく。
-  // 過去の旅行の確定スポットは、いつも「訪れた日」のスタンプ（取り消し不可、端末の記録より優先）
+  // 過去の旅行では、押してあるスタンプは取り消せない（押し直しで日付が変わらないように）
   let visited = {};   // 画面に出すスタンプ（データ＋この端末）
   let mine = {};      // この端末で押した・取り消した分
   const visitKey = () => 'tripmap-visited:' + trip.id;
@@ -423,7 +423,6 @@
     visited = {};
     spots.forEach(s => { if (s.visited) visited[s.id] = s.visited; });
     Object.keys(mine).forEach(id => { if (mine[id]) visited[id] = mine[id]; else delete visited[id]; });
-    spots.forEach(s => { if (locked(s)) visited[s.id] = s.visited || tripDay(s); });
   }
   // スポットを訪れた日：スポットの日程のうち旅行の最初の日（日程がなければ旅行の初日）
   function tripDay(s) {
@@ -431,7 +430,7 @@
     const hit = ds.find(d => (s.days || []).includes(Number(d.split('-')[2])));
     return hit || ds[0] || Trips.today();
   }
-  const locked = s => stampable(s) && s.status === 'fixed' && Trips.isPast(trip);
+  const locked = s => stampable(s) && !!visited[s.id] && Trips.isPast(trip);
   function saveVisited() { try { localStorage.setItem(visitKey(), JSON.stringify(mine)); } catch (e) { /* noop */ } }
   // 宿・駅・空港はスタンプの対象外
   const stampable = s => !['stay', 'station', 'transport'].includes(s.type);
