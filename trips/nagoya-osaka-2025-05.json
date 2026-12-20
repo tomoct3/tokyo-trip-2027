@@ -149,16 +149,17 @@
     },
     {
       "id": "furaibou",
-      "name": "風来坊",
+      "name": "風来坊 エスカ店",
       "type": "food",
       "status": "fixed",
       "days": [
         24
       ],
-      "lat": 35.1695,
-      "lng": 136.9055,
-      "memo": "手羽先唐揚げ。名古屋市内にお店が複数あります（ピンは栄のあたり）。",
-      "url": "https://www.furaibou.com/"
+      "lat": 35.1702,
+      "lng": 136.8803,
+      "memo": "手羽先唐揚げ。名古屋駅の西側（太閤通口）の地下街エスカの中。",
+      "url": "https://www.furaibou.com/",
+      "address": "愛知県名古屋市中村区椿町6-9 エスカ地下街"
     },
     {
       "id": "ando",
