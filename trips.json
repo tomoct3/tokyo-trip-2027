@@ -47,6 +47,10 @@
         "2027-06-13",
         "2027-06-14"
       ],
+      "event": {
+        "name": "Radiohead",
+        "date": "2027-06-13"
+      },
       "data": "spots.json",
       "center": [
         35.7,

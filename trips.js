@@ -8,7 +8,7 @@ window.Trips = (function () {
   // trips.json が読めないときは、これまでの東京旅行だけで動かす
   const FALLBACK = {
     default: 'tokyo-2027-06',
-    trips: [{ id: 'tokyo-2027-06', title: '東京・Radiohead', dates: ['2027-06-12', '2027-06-13', '2027-06-14'], data: 'spots.json', center: [35.70, 139.74], zoom: 11 }]
+    trips: [{ id: 'tokyo-2027-06', title: '東京・Radiohead', dates: ['2027-06-12', '2027-06-13', '2027-06-14'], event: { name: 'Radiohead', date: '2027-06-13' }, data: 'spots.json', center: [35.70, 139.74], zoom: 11 }]
   };
 
   // trips.json の中身（文字）から一覧を作る。壊れていたら東京旅行だけにする
@@ -50,6 +50,11 @@ window.Trips = (function () {
     const d = new Date();
     return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   }
+  // 2つの日付（"2027-06-12" の形）が何日離れているか。b が a より後なら正の数
+  function dayDiff(a, b) {
+    const f = s => { const [y, m, d] = s.split('-').map(Number); return Date.UTC(y, m - 1, d); };
+    return Math.round((f(b) - f(a)) / 86400000);
+  }
   // 「過去の旅行」かどうか：archive の指定があるか、最終日が過ぎていれば過去
   function isPast(trip) {
     if (trip.archive) return true;
@@ -71,5 +76,5 @@ window.Trips = (function () {
   // 宿の正確な住所（この端末だけに保存）。東京旅行はこれまでと同じ場所を使う
   function stayKey(trip) { return trip.id === FALLBACK.default ? 'tripmap-stay-address' : 'tripmap-stay-address:' + trip.id; }
 
-  return { load, fromText, pick, remember, days, isPast, periodText, stayKey };
+  return { load, fromText, pick, remember, days, isPast, periodText, stayKey, today, dayDiff };
 })();

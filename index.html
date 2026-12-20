@@ -38,6 +38,10 @@
     <span class="tripName" id="tripName">旅行</span><span class="tripPeriod" id="tripPeriod"></span><span class="chev">切り替え ▾</span>
   </button>
   <div id="tripPicker" hidden></div>
+  <div id="tripInfo" hidden>
+    <div id="countdown" hidden></div>
+    <div id="stampStat" hidden></div>
+  </div>
   <div class="tabs dtabs" id="listTabs" role="tablist" aria-label="リストの日付">
     <button data-day="all">全部</button>
   </div>
@@ -55,6 +59,8 @@
   </div>
   <a class="editLink" href="edit.html">✎ 確定と日程を編集する</a>
 </nav>
+
+<button id="countPill" hidden aria-label="カウントダウン（押すとリストを開きます）"></button>
 
 <div id="updateBar" hidden>
   <span>新しい版があります</span>
@@ -88,6 +94,7 @@
   <hr>
   <div class="row"><span class="dot" style="--c:#555">確</span>濃い色＝確定</div>
   <div class="row"><span class="dot cand" style="--c:#555">候</span>薄い色＝候補</div>
+  <div class="row"><span class="dot stamp" style="--c:#555">観</span>スタンプ＝行った</div>
   <p class="note" id="updated"></p>
 </div>
 

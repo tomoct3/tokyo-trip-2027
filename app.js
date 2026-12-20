@@ -79,6 +79,12 @@
       (s.status === 'fixed' ? '確定' : '候補') + '</span>' + esc(t.label) +
       (days ? '　' + esc(s.status === 'fixed' ? days : days + ' に行けそう') : '') + '</div>';
     if (s.memo) h += '<p class="p-memo">' + linkify(s.memo) + '</p>';
+    if (stampable(s)) {
+      const v = visited[s.id];
+      h += v
+        ? '<button class="stampBtn on" data-id="' + esc(s.id) + '"><span>✓ 行った！（' + esc(md(v)) + '）</span><span class="undo">取り消す</span></button>'
+        : '<button class="stampBtn" data-id="' + esc(s.id) + '">行ったよスタンプを押す</button>';
+    }
     if (home && s.id === home.id) {
       h += '<p class="p-memo" style="font-size:12px;color:#6e6e73">' + (stayAddress()
         ? '行き方は、このiPhoneに保存した正確な住所で開きます。'
@@ -95,14 +101,20 @@
     return h;
   }
 
-  function iconFor(s, selected) {
+  // stamped が true のときは、スタンプを押した瞬間の動きを付ける
+  function iconFor(s, selected, stamped) {
     const t = TYPES[s.type] || TYPES.art;
     const cand = s.status !== 'fixed';
     return L.divIcon({
       className: 'pin' + (s.type === 'venue' ? ' big' : '') + (selected ? ' sel' : ''),
-      html: '<span class="dot' + (cand ? ' cand' : '') + '" style="--c:' + t.color + '">' + t.char + '</span>',
+      html: '<span class="' + dotClass(s) + (stamped ? ' pop' : '') + '" style="--c:' + t.color + '">' + t.char + '</span>',
       iconSize: s.type === 'venue' ? [40, 40] : [30, 30], iconAnchor: s.type === 'venue' ? [20, 20] : [15, 15], popupAnchor: [0, -14]
     });
+  }
+
+  // ピンとリストの丸の見た目：行った（スタンプ）＞候補（薄い色）＞確定（濃い色）
+  function dotClass(s) {
+    return 'dot' + (visited[s.id] ? ' stamp' : s.status !== 'fixed' ? ' cand' : '');
   }
 
   function visible(s) {
@@ -120,7 +132,7 @@
     spots.forEach(s => {
       const m = markers[s.id];
       m.setIcon(iconFor(s, isSelected(s)));
-      m.setZIndexOffset(s.type === 'venue' ? 3000 : s.type === 'stay' ? 2000 : s.status === 'fixed' ? 1000 : 0);
+      m.setZIndexOffset(s.type === 'venue' ? 3000 : s.type === 'stay' ? 2000 : (s.status === 'fixed' || visited[s.id]) ? 1000 : 0);
       if (visible(s)) { if (!map.hasLayer(m)) m.addTo(map); shown.push(m.getLatLng()); }
       else if (map.hasLayer(m)) map.removeLayer(m);
     });
@@ -164,8 +176,9 @@
         const t = TYPES[s.type] || TYPES.art;
         const tag = state.pair && state.pair.from && state.pair.from.id === s.id ? '出発'
           : state.pair && state.pair.to && state.pair.to.id === s.id ? '到着' : '';
-        h += '<button class="item' + (tag ? ' picked' : '') + '" data-id="' + esc(s.id) + '"><span class="dot' + (s.status !== 'fixed' ? ' cand' : '') +
-          '" style="--c:' + t.color + '">' + t.char + '</span><span><div class="t">' + esc(s.name) + (tag ? '<span class="tag">' + tag + '</span>' : '') + '</div>' +
+        h += '<button class="item' + (tag ? ' picked' : '') + '" data-id="' + esc(s.id) + '"><span class="' + dotClass(s) +
+          '" style="--c:' + t.color + '">' + t.char + '</span><span><div class="t">' + esc(s.name) + (tag ? '<span class="tag">' + tag + '</span>' : '') +
+          (visited[s.id] ? '<span class="vtag">行った ' + esc(md(visited[s.id])) + '</span>' : '') + '</div>' +
           (s.memo ? '<div class="m">' + esc(s.memo) + '</div>' : '') + '</span></button>';
       });
     });
@@ -321,6 +334,7 @@
     tripBtn.classList.toggle('on', open);
     document.getElementById('spotList').hidden = open;
     document.getElementById('listTabs').hidden = open;
+    document.getElementById('tripInfo').hidden = open || !tripInfoShown;
   }
   tripBtn.addEventListener('click', () => { if (tripList) { renderPicker(); openPicker(tripPicker.hidden); } });
   tripPicker.addEventListener('click', e => {
@@ -382,7 +396,7 @@
       .finally(() => { checking = false; });
   }
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') checkForUpdate(false);
+    if (document.visibilityState === 'visible') { checkForUpdate(false); if (spots.length) renderTripInfo(); }
   });
   window.addEventListener('pageshow', e => { if (e.persisted) checkForUpdate(true); });
 
@@ -393,6 +407,104 @@
     Promise.all(ALL_FILES.concat(trip.data).map(f => fetch(f, { cache: 'reload' }).catch(() => null)))
       .then(() => { location.reload(); });
   });
+
+  // ---------- 行ったよスタンプ ----------
+  // 押したスポットと日付を、この端末の中に旅行ごとに保存する（{ スポットのid: "2027-06-13" }）
+  let visited = {};
+  const visitKey = () => 'tripmap-visited:' + trip.id;
+  function loadVisited() {
+    try { visited = JSON.parse(localStorage.getItem(visitKey()) || '{}') || {}; } catch (e) { visited = {}; }
+  }
+  function saveVisited() { try { localStorage.setItem(visitKey(), JSON.stringify(visited)); } catch (e) { /* noop */ } }
+  // 宿・駅・空港はスタンプの対象外
+  const stampable = s => !['stay', 'station', 'transport'].includes(s.type);
+  const md = d => { const [, m, dd] = String(d).split('-').map(Number); return m + '/' + dd; };
+
+  function toggleStamp(id) {
+    const s = spots.find(x => x.id === id);
+    if (!s || !stampable(s)) return;
+    if (visited[id]) delete visited[id]; else visited[id] = Trips.today();
+    saveVisited();
+    const m = markers[id];
+    m.setIcon(iconFor(s, isSelected(s), !!visited[id]));
+    m.setZIndexOffset(s.type === 'venue' ? 3000 : (s.status === 'fixed' || visited[id]) ? 1000 : 0);
+    if (m.isPopupOpen()) m.getPopup().update();
+    renderList();
+    renderTripInfo();
+  }
+  // ポップアップの中のボタン（ポップアップは開くたびに作り直されるので、まとめて受け取る）
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('.stampBtn');
+    if (!b) return;
+    e.preventDefault();
+    toggleStamp(b.dataset.id);
+  });
+
+  // ---------- カウントダウンと達成率（リストの上と地図の左下） ----------
+  let tripInfoShown = false;
+  // 旅行の日付と、旅行の目玉（trips.json の event）までの日数から表示する文を作る
+  function countdownInfo() {
+    const ds = trip.dates || [];
+    if (!ds.length) return null;            // 日程未定
+    const t = Trips.today();
+    const toStart = Trips.dayDiff(t, ds[0]);
+    const toEnd = Trips.dayDiff(t, ds[ds.length - 1]);
+    if (toEnd < 0) return null;             // 旅行は終わった
+    const ev = trip.event && trip.event.date ? trip.event : null;
+    const toEv = ev ? Trips.dayDiff(t, ev.date) : null;
+    const evName = ev ? esc(ev.name) : '';
+    if (toStart > 0) {
+      return {
+        mode: 'before',
+        main: toStart === 1 ? '明日出発！' : '出発まで あと<b>' + toStart + '</b>日',
+        sub: ev && toEv > 0 ? evName + ' まで あと' + toEv + '日' : ''
+      };
+    }
+    const n = 1 - toStart;
+    if (ev && toEv === 0) return { mode: 'event', main: '今日は' + evName + '！', sub: '旅行' + n + '日目' };
+    return {
+      mode: 'during',
+      main: '旅行' + n + '日目' + (toEnd === 0 ? '（最終日）' : ''),
+      sub: ev && toEv === 1 ? '明日は' + evName + '！' : ev && toEv > 1 ? evName + ' まで あと' + toEv + '日' : ''
+    };
+  }
+  // 行った数と、確定スポットのうち行った割合
+  function stampInfo() {
+    const all = spots.filter(s => stampable(s) && visited[s.id]).length;
+    const targets = spots.filter(s => stampable(s) && s.status === 'fixed');
+    const done = targets.filter(s => visited[s.id]).length;
+    const ds = trip.dates || [];
+    const started = ds.length > 0 && Trips.dayDiff(Trips.today(), ds[0]) <= 0;
+    // 旅行が始まる前と、スタンプのない過去の旅行では出さない
+    if (!all && (!started || Trips.isPast(trip))) return null;
+    return { all, done, total: targets.length };
+  }
+  function renderTripInfo() {
+    const c = countdownInfo();
+    const st = stampInfo();
+    const cd = document.getElementById('countdown');
+    const ss = document.getElementById('stampStat');
+    const pill = document.getElementById('countPill');
+    cd.hidden = !c; pill.hidden = !c;
+    if (c) {
+      const html = '<div class="cdMain">' + c.main + '</div>' + (c.sub ? '<div class="cdSub">' + c.sub + '</div>' : '');
+      cd.className = c.mode; cd.innerHTML = html;
+      pill.className = c.mode; pill.innerHTML = html;
+    }
+    ss.hidden = !st;
+    if (st) {
+      const pct = st.total ? Math.round(st.done / st.total * 100) : 0;
+      let h = '<div class="stTop"><span class="dot stamp" style="--c:var(--venue)">行</span><span>行ったよスタンプ <b>' + st.all + '</b>か所</span></div>';
+      if (st.total) {
+        h += '<div class="stRate">確定スポット ' + st.done + ' / ' + st.total + '（' + pct + '%）' + (st.done === st.total ? '　ぜんぶ行った！🎉' : '') + '</div>' +
+          '<div class="sbar"><i style="width:' + pct + '%"></i></div>';
+      }
+      ss.innerHTML = h;
+    }
+    tripInfoShown = !!(c || st);
+    document.getElementById('tripInfo').hidden = !tripInfoShown || !tripPicker.hidden;
+  }
+  document.getElementById('countPill').addEventListener('click', () => openDrawer(true));
 
   // ---------- 現在地 ----------
   let meMarker = null;
@@ -429,6 +541,7 @@
       spots = data.spots;
       home = spots.find(s => s.id === data.home) || null;
       docs = data.docs || [];
+      loadVisited();
       spots.forEach(s => {
         const m = L.marker([s.lat, s.lng], { icon: iconFor(s, false), title: s.name, keyboard: true });
         m.bindPopup(() => popupHtml(s), { maxWidth: 280, autoPanPaddingTopLeft: [10, 80] });
@@ -440,6 +553,7 @@
       syncTabs();
       document.getElementById('updated').textContent = 'データ更新日：' + data.updated;
       render(true);
+      renderTripInfo();
       checkForUpdate(true);
     })
     .catch(e => { console.error(e); alert('スポットのデータを読み込めませんでした。通信状況を確認して開き直してください。'); });
