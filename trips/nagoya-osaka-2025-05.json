@@ -223,6 +223,33 @@
       "lng": 135.4945,
       "memo": "荒木飛呂彦のパブリックアート。大阪駅にかつてあった噴水小僧がテーマ。イノゲート大阪。ピンの位置はおおよそです。",
       "url": "https://jptca.org/publicart559/"
+    },
+    {
+      "id": "nagoyast",
+      "name": "名古屋駅",
+      "type": "station",
+      "status": "fixed",
+      "days": [
+        24,
+        25
+      ],
+      "lat": 35.1709,
+      "lng": 136.8815,
+      "memo": ""
+    },
+    {
+      "id": "ngk",
+      "name": "なんばグランド花月",
+      "type": "sight",
+      "status": "fixed",
+      "days": [
+        26
+      ],
+      "lat": 34.6652,
+      "lng": 135.5035,
+      "memo": "吉本の劇場。",
+      "url": "https://ngk.yoshimoto.co.jp/",
+      "address": "大阪府大阪市中央区難波千日前11-6"
     }
   ]
 }
