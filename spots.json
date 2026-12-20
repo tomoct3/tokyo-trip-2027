@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-21",
+  "updated": "2026-12-20",
   "home": "stay",
   "docs": [
     {
@@ -101,7 +101,7 @@
       "id": "keyaki",
       "name": "けやきひろば",
       "type": "food",
-      "status": "fixed",
+      "status": "candidate",
       "days": [
         13
       ],
