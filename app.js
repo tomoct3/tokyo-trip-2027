@@ -19,7 +19,7 @@
 
   const state = { day: 'all', fixedOnly: false, pair: null }; // pair: null | {from} | {from,to}
   let spots = [];
-  let home = null;
+  let legacyHome = null;  // 古い形式：公開ファイルに置いた宿のピン（暗号化に移すまでの間だけ）
   let docs = [];
   const markers = {};
 
@@ -47,11 +47,26 @@
   }).addTo(map);
 
   // ---------- 行き方リンク ----------
-  // 宿の正確な住所は公開ファイルに書かず、このiPhoneの中だけに保存している（編集ページで設定）
+  // 古い形式の宿（公開ファイルのおおよそのピン）は、この端末に保存した正確な住所で行き方を開く
   function stayAddress() { try { return (trip && localStorage.getItem(Trips.stayKey(trip))) || ''; } catch (e) { return ''; } }
   // 住所が分かっているスポットは、行き方を住所で開く（ピンの位置より正確）
-  const ll = s => (home && s.id === home.id && stayAddress()) ? encodeURIComponent(stayAddress())
+  const ll = s => (legacyHome && s.id === legacyHome.id && stayAddress()) ? encodeURIComponent(stayAddress())
     : s.address ? encodeURIComponent(s.address) : s.lat + ',' + s.lng;
+
+  // 「宿から」に使う宿：日付を選んでいればその夜に泊まる宿（なければ朝に出る宿）、
+  // 「全部」のときはそのスポットの日程に泊まっている宿（複数あれば全部）
+  function homesFor(s) {
+    const st = spots.filter(x => x.type === 'stay' && x.id !== s.id);
+    if (st.length <= 1) return st;
+    if (state.day !== 'all') {
+      const d = Number(state.day);
+      const h = st.find(x => (x.nights || []).includes(d)) || st.find(x => (x.days || []).includes(d));
+      return h ? [h] : [];
+    }
+    const sd = s.days || [];
+    const rel = sd.length ? st.filter(x => !(x.days || []).length || x.days.some(k => sd.includes(k))) : st;
+    return (rel.length ? rel : st).slice(0, 4);
+  }
   function appleUrl(from, to) {
     let u = 'https://maps.apple.com/?daddr=' + ll(to) + '&dirflg=r';
     if (from) u += '&saddr=' + ll(from);
@@ -87,16 +102,21 @@
         ? '<button class="stampBtn on" data-id="' + esc(s.id) + '"><span>✓ 行った！（' + esc(md(v)) + '）</span><span class="undo">取り消す</span></button>'
         : '<button class="stampBtn" data-id="' + esc(s.id) + '">行ったよスタンプを押す</button>';
     }
-    if (home && s.id === home.id) {
+    if (s.enc) {
+      if (s.address) h += '<p class="p-memo">' + esc(s.address) + '</p>';
+      h += '<p class="p-memo" style="font-size:12px;color:#6e6e73">合言葉を知っている人の地図にだけ表示されます（公開ファイルには暗号化して保存）。</p>';
+    } else if (legacyHome && s.id === legacyHome.id) {
       h += '<p class="p-memo" style="font-size:12px;color:#6e6e73">' + (stayAddress()
         ? '行き方は、このiPhoneに保存した正確な住所で開きます。'
-        : '正確な住所は「リスト」→「確定と日程を編集する」で、このiPhoneだけに保存できます。') + '</p>';
+        : 'このピンはおおよその位置です。宿の情報は「確定・日程・宿を編集する」から合言葉で守って保存できます。') + '</p>';
     }
     h += '<div class="p-actions">';
     h += '<a class="btn primary" target="_blank" rel="noopener" href="' + appleUrl(null, s) + '">現在地から（Appleマップ）</a>';
-    if (home && home.id !== s.id) {
-      h += '<a class="btn secondary" target="_blank" rel="noopener" href="' + appleUrl(home, s) + '">宿から（Appleマップ）</a>';
-    }
+    const homes = homesFor(s);
+    homes.forEach(hm => {
+      h += '<a class="btn secondary" target="_blank" rel="noopener" href="' + appleUrl(hm, s) + '">' +
+        (homes.length > 1 ? esc(hm.name) + 'から' : '宿から') + '（Appleマップ）</a>';
+    });
     h += '<a class="sub" target="_blank" rel="noopener" href="' + googleUrl(null, s) + '">Googleマップで開く（現在地から）</a>';
     if (s.url) h += '<a class="p-link" target="_blank" rel="noopener" href="' + esc(s.url) + '">公式サイト ↗</a>';
     h += '</div>';
@@ -133,6 +153,7 @@
     const shown = [];
     spots.forEach(s => {
       const m = markers[s.id];
+      if (!m) return; // 位置が未設定の宿
       m.setIcon(iconFor(s, isSelected(s)));
       m.setZIndexOffset(s.type === 'venue' ? 3000 : s.type === 'stay' ? 2000 : (s.status === 'fixed' || visited[s.id]) ? 1000 : 0);
       if (visible(s)) { if (!map.hasLayer(m)) m.addTo(map); shown.push(m.getLatLng()); }
@@ -208,6 +229,7 @@
     const s = spots.find(x => x.id === item.dataset.id);
     if (!s) return;
     if (state.pair) { pickPair(s); return; }
+    if (!markers[s.id]) { window.open(appleUrl(null, s), '_blank'); return; } // 位置が未設定の宿は行き方だけ開く
     openDrawer(false);
     map.closePopup();
     map.flyTo([s.lat, s.lng], 16, { duration: 0.8 });
@@ -370,9 +392,10 @@
   // 中身が1つでも違えば「新しい版があります」と更新ボタンを出す。
   // spots.json は edit.html からも書き換わるので、スポットの変更も「新しい版」に含める。
   const APP_FILES = [location.pathname.endsWith('/') ? './' : 'index.html', 'app.js', 'style.css'];
-  const ALL_FILES = ['./', 'index.html', 'app.js', 'style.css', 'trips.js', 'trips.json', 'manifest.webmanifest', 'edit.html'];
+  const ALL_FILES = ['./', 'index.html', 'app.js', 'style.css', 'trips.js', 'stays.js', 'trips.json', 'manifest.webmanifest', 'edit.html', Stays.FILE];
   let loadedSpotsText = null;
-  let loadedTripsText = null;   // 今の旅行一覧（trips.json）   // 今画面に出しているスポットデータ
+  let loadedTripsText = null;   // 今の旅行一覧（trips.json）
+  let loadedStaysText = null;   // 暗号化した宿のファイル（stays.enc.json）
   let loadedAppTexts = null;    // 手元に覚えているアプリのファイル
   let lastCheck = 0, checking = false;
   const updateBar = document.getElementById('updateBar');
@@ -388,9 +411,9 @@
       ? Promise.resolve(loadedAppTexts)
       : Promise.all(APP_FILES.map(f => getText(f, 'force-cache'))).then(t => (loadedAppTexts = t));
     appTexts
-      .then(mine => Promise.all([...APP_FILES, trip.data, 'trips.json'].map(f => getText(f, 'no-store')))
+      .then(mine => Promise.all([...APP_FILES, trip.data, 'trips.json', Stays.FILE].map(f => getText(f, 'no-store')))
         .then(latest => {
-          const mineAll = [...mine, loadedSpotsText, loadedTripsText];
+          const mineAll = [...mine, loadedSpotsText, loadedTripsText, loadedStaysText];
           // 通信できなかったファイル（null）は比べない
           const changed = latest.some((t, i) => t !== null && mineAll[i] !== null && t !== mineAll[i]);
           if (changed) updateBar.hidden = false;
@@ -537,6 +560,57 @@
     { enableHighAccuracy: true, timeout: 10000 });
   });
 
+  function addMarker(s) {
+    if (typeof s.lat !== 'number' || typeof s.lng !== 'number') return;
+    const m = L.marker([s.lat, s.lng], { icon: iconFor(s, false), title: s.name, keyboard: true });
+    m.bindPopup(() => popupHtml(s), { maxWidth: 280, autoPanPaddingTopLeft: [10, 80] });
+    m.off('click', m._openPopup); // 自前でクリックを処理する
+    m.on('click', () => onMarker(s, m));
+    markers[s.id] = m;
+  }
+
+  // ---------- 宿（合言葉で暗号化） ----------
+  // stays.enc.json を読み、この端末に鍵があればそのまま開く。なければリストに合言葉の欄を出す
+  let staysFile = null;
+  const stayLock = document.getElementById('stayLock');
+  function showStays(data) {
+    const keys = dayList.map(d => d.key);
+    const list = (data.trips[trip.id] || []).map(st => ({
+      id: 'enc:' + st.id, name: st.name || '宿', type: 'stay', status: 'fixed', enc: true,
+      nights: st.nights || [], days: Stays.shownDays(st, keys),
+      lat: st.lat, lng: st.lng, address: st.address || '', memo: st.memo || ''
+    }));
+    spots = spots.filter(s => !s.enc).concat(list);
+    list.forEach(addMarker);
+    stayLock.hidden = true;
+    render(false);
+  }
+  function loadStays() {
+    if (!window.Stays || !Stays.supported()) return null;
+    return Stays.load().then(({ text, file }) => {
+      loadedStaysText = text;
+      staysFile = file;
+      if (!file) return;
+      return Stays.openCached(file).then(r => {
+        if (r) showStays(r.data);
+        else stayLock.hidden = false;
+      });
+    });
+  }
+  function tryUnlock() {
+    const input = document.getElementById('stayPass');
+    const err = document.getElementById('stayErr');
+    const btn = document.getElementById('stayOpen');
+    if (!input.value || !staysFile) return;
+    btn.disabled = true; err.textContent = '確認中…';
+    Stays.unlock(input.value, staysFile)
+      .then(r => { input.value = ''; err.textContent = ''; showStays(r.data); })
+      .catch(() => { err.textContent = '合言葉が違うようです。'; })
+      .finally(() => { btn.disabled = false; });
+  }
+  document.getElementById('stayOpen').addEventListener('click', tryUnlock);
+  document.getElementById('stayPass').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); tryUnlock(); } });
+
   // ---------- データ読み込み ----------
   fetch('trips.json', { cache: 'no-cache' })
     .then(r => (r.ok ? r.text() : null)).catch(() => null)
@@ -557,22 +631,17 @@
       loadedSpotsText = text;
       const data = JSON.parse(text);
       spots = data.spots;
-      home = spots.find(s => s.id === data.home) || null;
+      legacyHome = spots.find(s => s.id === data.home && s.type === 'stay') || null;
       docs = data.docs || [];
       loadVisited();
-      spots.forEach(s => {
-        const m = L.marker([s.lat, s.lng], { icon: iconFor(s, false), title: s.name, keyboard: true });
-        m.bindPopup(() => popupHtml(s), { maxWidth: 280, autoPanPaddingTopLeft: [10, 80] });
-        m.off('click', m._openPopup); // 自前でクリックを処理する
-        m.on('click', () => onMarker(s, m));
-        markers[s.id] = m;
-      });
+      spots.forEach(addMarker);
       fixedOnly.checked = state.fixedOnly;
       syncTabs();
       document.getElementById('updated').textContent = 'データ更新日：' + data.updated;
       render(true);
       renderTripInfo();
-      checkForUpdate(true);
+      return loadStays();
     })
+    .then(() => checkForUpdate(true))
     .catch(e => { console.error(e); alert('スポットのデータを読み込めませんでした。通信状況を確認して開き直してください。'); });
 })();

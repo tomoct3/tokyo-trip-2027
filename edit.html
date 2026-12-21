@@ -7,6 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#ffffff">
 <link rel="apple-touch-icon" href="icon-180.png?v=4">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="style.css">
 <style>
   body { overflow-y: auto; }
@@ -38,6 +39,19 @@
     padding: 10px 16px calc(env(safe-area-inset-bottom) + 10px); display: flex; gap: 10px; align-items: center; }
   .bottom .msg { flex: 1; font-size: 13px; color: var(--muted); line-height: 1.4; }
   .ok { color: #2e8b57 !important; }
+  .stay { border-top: 1px solid var(--line); padding: 10px 0; display: grid; gap: 6px; }
+  .stay .f { width: 100%; font: inherit; font-size: 16px; padding: 7px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--fg); }
+  .stay textarea.f { resize: none; }
+  .stay .nights { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 15px; }
+  .stay .nights label { display: inline-flex; align-items: center; gap: 3px; }
+  .stay .nights input { width: 19px; height: 19px; margin: 0; }
+  .stay .pos { font-size: 13px; color: var(--muted); }
+  .stay .btns, .stayFoot { display: flex; flex-wrap: wrap; gap: 6px; }
+  .b.small { padding: 6px 10px; font-size: 13px; }
+  .b.danger { color: #d1342f; }
+  .miniMap { position: relative; z-index: 0; height: 240px; border-radius: 10px; border: 1px solid var(--line); }
+  .box { background: var(--chip); border-radius: 10px; padding: 10px; margin: 8px 0; }
+  .lbl { font-size: 13px; font-weight: 600; color: var(--muted); }
   .ng { color: #d1342f !important; }
 </style>
 </head>
@@ -59,14 +73,10 @@
     <button class="b" id="tokenForget" hidden>このiPhoneから鍵を消す</button>
   </div>
 
-  <div class="card">
-    <h2>宿の正確な住所</h2>
-    <p class="hint">ここに入れた住所は、このiPhoneの中だけに保存されます（GitHubにも同行者にも送られません）。「宿へ」「宿から」の行き方を開くときに使います。地図のピンの位置はおおよそのままです。同行者の方は、ご自分のiPhoneで同じように入れてください。</p>
-    <div class="tokenRow">
-      <input id="addrInput" type="text" autocomplete="off" placeholder="例：東京都台東区…">
-      <button class="b" id="addrSave">保存</button>
-    </div>
-    <p class="hint" id="addrState"></p>
+  <div class="card" id="stayCard">
+    <h2>宿（合言葉で守る）</h2>
+    <p class="hint">宿の名前・住所・位置・泊まる日を、合言葉で暗号化して保存します。公開ファイルには読めない形でしか入らないので、宿が知られることはありません。合言葉を知っている人の地図にだけ宿が出ます。アプリを入れ直しても、合言葉を1回入れれば全部の旅行の宿が戻ります。</p>
+    <div id="stayBody"><p class="hint">読み込み中…</p></div>
   </div>
 
   <p class="hint">「確定」にしたスポットは、チェックを入れた日の予定として地図に出ます。「候補」のチェックは「この日に行けそう」という目安です。メモは二人の地図に表示され、公開ファイルにも入るので、人に見られて困ることは書かないでください。</p>
@@ -78,13 +88,16 @@
   <button class="b primary" id="saveBtn" disabled>保存</button>
 </div>
 
+<script src="vendor/leaflet/leaflet.js"></script>
 <script src="trips.js"></script>
+<script src="stays.js"></script>
 <script>
 (function () {
   'use strict';
   // 編集するのは、地図で今表示している旅行のファイル（東京は spots.json）
   const OWNER = 'tomoct3', REPO = 'tokyo-trip-2027', BRANCH = 'main';
-  let PATH = 'spots.json', API = '', trip = null, DAYS = [], STAY_KEY = 'tripmap-stay-address';
+  let PATH = 'spots.json', API = '', trip = null, DAYS = [], tripList = null;
+  const API_BASE = 'https://api.github.com/repos/' + OWNER + '/' + REPO + '/contents/';
   const TYPES = {
     venue: ['会', 'var(--venue)'], stay: ['宿', 'var(--stay)'], art: ['美', 'var(--art)'], sight: ['観', 'var(--sight)'],
     food: ['食', 'var(--food)'], shop: ['店', 'var(--shop)'], station: ['駅', 'var(--station)'], transport: ['空', 'var(--transport)']
@@ -108,7 +121,7 @@
   $('tokenSave').addEventListener('click', () => {
     const t = $('tokenInput').value.trim();
     if (!t) return;
-    setToken(t); $('tokenInput').value = ''; showTokenState(); load();
+    setToken(t); $('tokenInput').value = ''; showTokenState(); load(); loadStays();
   });
   $('tokenForget').addEventListener('click', () => {
     if (confirm('このiPhoneから鍵を消しますか？（GitHub側の鍵は消えません）')) { setToken(''); showTokenState(); updateMsg(); }
@@ -252,33 +265,296 @@
       .catch(() => { setMsg('通信できませんでした。電波を確認してもう一度押してください。', 'ng'); $('saveBtn').disabled = false; });
   });
 
-  window.addEventListener('beforeunload', e => { if (data && changedIds().length) { e.preventDefault(); e.returnValue = ''; } });
+  window.addEventListener('beforeunload', e => { if ((data && changedIds().length) || staysChanged()) { e.preventDefault(); e.returnValue = ''; } });
 
-  // 宿の住所（この端末だけ）
-  function getAddr() { try { return localStorage.getItem(STAY_KEY) || ''; } catch (e) { return ''; } }
-  function showAddr() {
-    const a = getAddr(); $('addrInput').value = a;
-    $('addrState').textContent = a ? '保存済みです。消すときは欄を空にして「保存」を押してください。' : 'まだ入っていません。';
+  // ---------- 宿（合言葉で暗号化） ----------
+  // stays.enc.json の中身（暗号化を解いたもの）：{ trips: { 旅行のid: [ { id, name, address, lat, lng, nights, memo } ] } }
+  // nights は「その日の夜に泊まる」日の数字（例：12日と13日の夜 → [12, 13]）
+  const SB = $('stayBody');
+  let sFile = null, sSha = null, sKey = null, sSalt = null, sData = null, sOrig = '', sMsg = '', sMsgCls = '';
+  let legacy = null;     // 公開ファイルにまだ残っている宿（古い形式）：[{ trip, path, spots }]
+  let pickMap = null, pickMarker = null, pickFor = null;
+
+  const myStays = () => (sData && sData.trips[trip.id]) || [];
+  function staysChanged() { return !!sData && JSON.stringify(sData) !== sOrig; }
+  function getText(path) {
+    // 鍵があれば GitHub から最新と sha を、なければ公開中のファイルを読む。ファイルが無ければ text は null
+    if (getToken()) {
+      return fetch(API_BASE + path + '?ref=' + BRANCH + '&t=' + Date.now(), { headers: headers(), cache: 'no-store' }).then(r => {
+        if (r.status === 404) return { text: null, sha: null };
+        if (!r.ok) throw new Error('github ' + r.status);
+        return r.json().then(j => ({ text: fromB64(j.content), sha: j.sha }));
+      });
+    }
+    return fetch(path, { cache: 'reload' }).then(r => ({ text: r.ok ? r.text() : null, sha: null }))
+      .then(o => Promise.resolve(o.text).then(text => ({ text, sha: null })));
   }
-  $('addrSave').addEventListener('click', () => {
-    const a = $('addrInput').value.trim();
-    try { a ? localStorage.setItem(STAY_KEY, a) : localStorage.removeItem(STAY_KEY); }
-    catch (e) { alert('このブラウザでは保存できません'); return; }
-    showAddr();
-    $('addrState').textContent = a ? '保存しました。地図に戻ると、行き方がこの住所で開きます。' : '住所を消しました。';
+  function putText(path, text, sha, message) {
+    const body = { message, content: toB64(text), branch: BRANCH };
+    if (sha) body.sha = sha;
+    return fetch(API_BASE + path, { method: 'PUT', headers: Object.assign({ 'Content-Type': 'application/json' }, headers()), body: JSON.stringify(body) })
+      .then(r => r.json().then(j => {
+        if (!r.ok) { const e = new Error('put ' + r.status); e.status = r.status; throw e; }
+        return j.content.sha;
+      }));
+  }
+  function failText(e) {
+    const st = e && e.status;
+    return st === 409 || st === 422 ? 'ほかの場所で先に更新されていました。ページを開き直してからもう一度してください。'
+      : st === 401 || st === 403 || st === 404 ? '鍵が使えないようです（期限切れか、書き込みの権限がないかもしれません）。'
+      : '保存できませんでした。電波を確認して、もう一度押してください。';
+  }
+  function setSMsg(t, cls) { sMsg = t; sMsgCls = cls || ''; const m = $('stayMsg'); if (m) { m.textContent = t; m.className = 'hint' + (cls ? ' ' + cls : ''); } }
+
+  function loadStays() {
+    if (!trip) return; // 旅行の一覧を読み込み中
+    if (!Stays.supported()) { SB.innerHTML = '<p class="hint ng">このブラウザでは暗号化が使えません。iPhoneのSafariで開いてください。</p>'; return; }
+    SB.innerHTML = '<p class="hint">読み込み中…</p>';
+    getText(Stays.FILE).catch(() => Stays.load('reload').then(o => ({ text: o.text, sha: null })))
+      .then(({ text, sha }) => {
+        sSha = sha;
+        try { sFile = text ? JSON.parse(text) : null; } catch (e) { sFile = null; }
+        return sFile ? Stays.openCached(sFile) : null;
+      })
+      .then(r => { if (r) opened(r.key, sFile.salt, r.data); else renderStays(); })
+      .then(findLegacy)
+      .catch(() => { SB.innerHTML = '<p class="hint ng">宿のデータを読み込めませんでした。通信状況を確認してください。</p>'; });
+  }
+  function opened(key, salt, d) {
+    sKey = key; sSalt = salt; sData = d; sOrig = JSON.stringify(sData);
+    renderStays();
+  }
+
+  // 公開ファイルに残っている古い形式の宿を探す（暗号化に移すため）
+  function findLegacy() {
+    return Promise.all(tripList.trips.map(t => fetch(t.data, { cache: 'no-cache' }).then(r => r.json()).catch(() => null)
+      .then(d => ({ trip: t, path: t.data, spots: d && Array.isArray(d.spots) ? d.spots.filter(s => s.type === 'stay') : [] }))))
+      .then(arr => { legacy = arr.filter(x => x.spots.length); renderStays(); });
+  }
+
+  function renderStays() {
+    closePicker();
+    let h = '';
+    if (!sFile && !sKey) {
+      h += '<p class="hint"><b>まだ合言葉が決まっていません。</b>はじめに合言葉を決めてください。同行者の方にも同じ合言葉を伝えます（LINEなどで直接）。</p>' +
+        '<p class="hint">合言葉は' + Stays.MIN_LEN + '文字以上にしてください。単語を3〜4つつなげたもの（例：「ねこ-みかん-ふじさん-7」のような、自分たちだけの組み合わせ）がおすすめです。<b>忘れると誰にも戻せません</b>（Claudeにも分かりません）。iPhoneのメモなどにも控えておいてください。</p>' +
+        passInputs('合言葉を決める');
+    } else if (!sKey) {
+      h += '<p class="hint">合言葉を入れると、宿の内容を見たり編集したりできます。このiPhoneでは次から入力不要になります。</p>' +
+        '<div class="tokenRow"><input id="sPass" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" placeholder="合言葉">' +
+        '<button class="b" id="sOpen">開く</button></div>';
+    } else {
+      h += '<p class="hint ok">合言葉で開いています。</p>';
+      const list = myStays();
+      h += '<p class="lbl">' + esc(trip.title) + 'の宿（' + list.length + '件）</p>';
+      if (!list.length) h += '<p class="hint">この旅行の宿はまだありません。「＋ 宿を追加」から入れてください。宿が泊ごとに違うときは、宿ごとに追加します。</p>';
+      list.forEach(st => { h += stayRow(st); });
+      h += '<div class="stayFoot"><button class="b" id="sAdd">＋ 宿を追加</button><button class="b primary" id="sSave"' + (staysChanged() && getToken() ? '' : ' disabled') + '>宿を保存</button></div>';
+      h += '<p class="hint" id="stayMsg"></p>';
+    }
+    if (sKey && legacy && legacy.length) {
+      const n = legacy.reduce((a, x) => a + x.spots.length, 0);
+      h += '<div class="box"><p class="hint"><b>公開ファイルに残っている宿が' + n + '件あります</b>（' + legacy.map(x => esc(x.trip.title)).join('、') +
+        '）。おおよその位置のピンで、誰でも見られる状態です。暗号化に移して、公開ファイルからは消します（このiPhoneに保存していた正確な住所も一緒に移します）。</p>' +
+        '<button class="b primary" id="sMigrate"' + (getToken() ? '' : ' disabled') + '>暗号化に移す</button>' + (getToken() ? '' : '<p class="hint ng">移すには上で鍵を設定してください。</p>') + '</div>';
+    }
+    if (sKey) {
+      h += '<details><summary class="hint">合言葉の管理</summary>' +
+        '<p class="hint">合言葉を変えると、同行者の方も新しい合言葉を入れ直すことになります。</p>' + passInputs('合言葉を変える', 'sChange') +
+        '<p class="hint" style="margin-top:10px">このiPhoneに覚えている合言葉を忘れさせます（宿のデータは消えません）。</p><button class="b danger" id="sForget">このiPhoneの合言葉を忘れる</button></details>';
+    }
+    SB.innerHTML = h;
+    SB.querySelectorAll('textarea.f').forEach(grow);
+    if (sMsg) setSMsg(sMsg, sMsgCls);
+    if (sKey && !getToken()) setSMsg('保存するには上で鍵を設定してください（見るだけなら鍵は不要です）。', 'ng');
+  }
+  function passInputs(label, id) {
+    return '<div class="tokenRow"><input class="pNew" type="password" autocomplete="new-password" autocapitalize="off" spellcheck="false" placeholder="新しい合言葉"></div>' +
+      '<div class="tokenRow"><input class="pNew2" type="password" autocomplete="new-password" autocapitalize="off" spellcheck="false" placeholder="もう一度（確認）">' +
+      '<button class="b primary" id="' + (id || 'sCreate') + '">' + label + '</button></div><p class="hint pErr"></p>';
+  }
+  function stayRow(st) {
+    const nights = DAYS.length ? DAYS.map(d => '<label><input type="checkbox" data-f="night" value="' + d.key + '"' + ((st.nights || []).includes(d.key) ? ' checked' : '') + '>' + d.key + '日の夜</label>').join('')
+      : '<span class="hint">泊まる日は、旅行の日程が決まると選べます</span>';
+    const has = typeof st.lat === 'number';
+    return '<div class="stay" data-sid="' + esc(st.id) + '">' +
+      '<input class="f" data-f="name" value="' + esc(st.name || '') + '" placeholder="名前（例：1泊目の宿・ホテル名でもOK）">' +
+      '<input class="f" data-f="address" value="' + esc(st.address || '') + '" placeholder="住所（行き方はこの住所で開きます）">' +
+      '<div class="nights"><span class="lbl">泊まる日</span>' + nights + '</div>' +
+      '<div class="pos">' + (has ? '📍 地図の位置：設定済み' : '📍 地図の位置：未設定（ピンが出ません）') + '</div>' +
+      '<div class="btns"><button class="b small" data-act="geo">住所から位置を調べる</button><button class="b small" data-act="pick">地図で位置を選ぶ</button><button class="b small danger" data-act="del">この宿を消す</button></div>' +
+      '<div class="pickHere"></div>' +
+      '<textarea class="f" data-f="memo" rows="1" placeholder="メモ（チェックイン時刻など。暗号化されます）">' + esc(st.memo || '') + '</textarea>' +
+      '</div>';
+  }
+  const findStay = el => { const row = el.closest('.stay'); return row && myStays().find(x => x.id === row.dataset.sid); };
+  function touched() {
+    const b = $('sSave'); if (b) b.disabled = !(staysChanged() && getToken());
+    if (staysChanged()) setSMsg('変更しています。「宿を保存」で暗号化して保存します。'); else setSMsg('');
+  }
+  SB.addEventListener('input', e => {
+    const st = findStay(e.target); if (!st || !e.target.dataset.f || e.target.type === 'checkbox') return;
+    st[e.target.dataset.f] = e.target.value;
+    if (e.target.tagName === 'TEXTAREA') grow(e.target);
+    touched();
   });
+  SB.addEventListener('change', e => {
+    if (e.target.dataset.f !== 'night') return;
+    const st = findStay(e.target); if (!st) return;
+    const row = e.target.closest('.stay');
+    st.nights = [...row.querySelectorAll('input[data-f=night]:checked')].map(i => Number(i.value));
+    touched();
+  });
+  SB.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'sPass') { e.preventDefault(); $('sOpen').click(); } });
+
+  SB.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.id === 'sOpen') return openWithPass(b);
+    if (b.id === 'sCreate' || b.id === 'sChange') return setPass(b);
+    if (b.id === 'sForget') {
+      if (staysChanged() && !confirm('保存していない変更があります。忘れさせると変更は消えます。よろしいですか？')) return;
+      Stays.forget(); sKey = sSalt = sData = null; sOrig = ''; setSMsg(''); renderStays(); return;
+    }
+    if (b.id === 'sAdd') {
+      sData.trips[trip.id] = myStays().concat({ id: 's' + Date.now().toString(36), name: '', address: '', nights: [], memo: '' });
+      renderStays(); touched(); return;
+    }
+    if (b.id === 'sSave') return saveStays(b);
+    if (b.id === 'sMigrate') return migrate(b);
+    const st = findStay(b); if (!st) return;
+    if (b.dataset.act === 'del') {
+      if (!confirm('「' + (st.name || '宿') + '」を消しますか？（「宿を保存」を押すまでは確定しません）')) return;
+      sData.trips[trip.id] = myStays().filter(x => x !== st);
+      renderStays(); touched();
+    } else if (b.dataset.act === 'geo') geocode(st, b);
+    else if (b.dataset.act === 'pick') openPicker(st, b.closest('.stay').querySelector('.pickHere'));
+  });
+
+  function openWithPass(btn) {
+    const pass = $('sPass').value; if (!pass || !sFile) return;
+    btn.disabled = true; btn.textContent = '確認中…';
+    Stays.unlock(pass, sFile).then(r => opened(r.key, sFile.salt, r.data))
+      .catch(() => { btn.disabled = false; btn.textContent = '開く'; alert('合言葉が違うようです。'); });
+  }
+  function setPass(btn) {
+    const box = btn.closest('details') || SB;
+    const p1 = box.querySelector('.pNew').value, p2 = box.querySelector('.pNew2').value, err = box.querySelector('.pErr');
+    if (p1.length < Stays.MIN_LEN) { err.textContent = '合言葉は' + Stays.MIN_LEN + '文字以上にしてください。'; err.className = 'hint pErr ng'; return; }
+    if (p1 !== p2) { err.textContent = '2つの欄の合言葉が違います。'; err.className = 'hint pErr ng'; return; }
+    const changing = btn.id === 'sChange';
+    if (changing && !getToken()) { err.textContent = '合言葉を変えるには上で鍵を設定してください。'; err.className = 'hint pErr ng'; return; }
+    btn.disabled = true; err.textContent = '鍵を作っています…'; err.className = 'hint pErr';
+    Stays.newKey(p1).then(({ key, salt }) => {
+      const d = sData || { trips: {} };
+      if (!changing) { sKey = key; sSalt = salt; sData = d; sOrig = ''; renderStays(); touched(); return; }
+      return Stays.seal(key, salt, d).then(text => putText(Stays.FILE, text, sSha, 'アプリから更新：宿の合言葉を変更').then(sha => [sha, text])).then(([sha, text]) => {
+        sSha = sha; sFile = JSON.parse(text); sKey = key; sSalt = salt; sOrig = JSON.stringify(sData);
+        sMsg = '合言葉を変えました。同行者の方に新しい合言葉を伝えてください。'; sMsgCls = 'ok'; renderStays();
+      });
+    }).catch(e => { btn.disabled = false; err.textContent = failText(e); err.className = 'hint pErr ng'; });
+  }
+  function saveStays(btn) {
+    btn.disabled = true; setSMsg('暗号化して保存中…');
+    Stays.seal(sKey, sSalt, sData).then(text => putText(Stays.FILE, text, sSha, 'アプリから更新：宿（暗号化）').then(sha => [sha, text]))
+      .then(([sha, text]) => {
+        sSha = sha; sFile = JSON.parse(text); sOrig = JSON.stringify(sData);
+        sMsg = '保存しました。1〜2分後に地図の「↻ 更新」を押すと反映されます。'; sMsgCls = 'ok'; renderStays();
+      })
+      .catch(e => { btn.disabled = false; setSMsg(failText(e), 'ng'); });
+  }
+
+  // 公開ファイルの宿を暗号化に移す：①暗号化ファイルに追加して保存 → ②各旅行のファイルから宿を消して保存
+  function migrate(btn) {
+    if (!confirm('公開ファイルの宿を暗号化に移します。よろしいですか？')) return;
+    btn.disabled = true; btn.textContent = '移しています…';
+    const dropMemo = m => String(m || '').replace(/ピンの位置はおおよそです。?/g, '').trim();
+    const files = [];
+    Promise.all(legacy.map(x => getText(x.path).then(({ text, sha }) => ({ x, sha, d: JSON.parse(text) }))))
+      .then(arr => {
+        arr.forEach(({ x, sha, d }) => {
+          const stays = d.spots.filter(s => s.type === 'stay');
+          let addr = '';
+          try { addr = localStorage.getItem(Trips.stayKey(x.trip)) || ''; } catch (e) { addr = ''; }
+          const list = sData.trips[x.trip.id] || [];
+          stays.forEach(s => {
+            if (list.some(o => o.id === s.id)) return;
+            const days = (s.days || []).slice();
+            list.push({
+              id: s.id, name: s.name || '宿', address: (s.id === d.home && addr) || s.address || '',
+              lat: s.lat, lng: s.lng, nights: days.length > 1 ? days.slice(0, -1) : days, memo: dropMemo(s.memo)
+            });
+          });
+          sData.trips[x.trip.id] = list;
+          d.spots = d.spots.filter(s => s.type !== 'stay');
+          delete d.home;
+          files.push({ x, sha, d });
+        });
+        return Stays.seal(sKey, sSalt, sData).then(text => putText(Stays.FILE, text, sSha, 'アプリから更新：宿を暗号化に移す').then(sha => [sha, text]));
+      })
+      .then(([sha, text]) => {
+        sSha = sha; sFile = JSON.parse(text); sOrig = JSON.stringify(sData);
+        // 1つずつ順番に保存する（同時に送ると GitHub が受け付けないことがある）
+        return files.reduce((p, f) => p.then(() => putText(f.x.path, JSON.stringify(f.d, null, 2) + '\n', f.sha, 'アプリから更新：公開ファイルから宿を削除（' + f.x.trip.title + '）')), Promise.resolve());
+      })
+      .then(() => {
+        tripList.trips.forEach(t => { try { localStorage.removeItem(Trips.stayKey(t)); } catch (e) { /* noop */ } });
+        legacy = [];
+        sMsg = '移しました。公開ファイルから宿を消し、暗号化した宿だけになりました。1〜2分後に地図の「↻ 更新」を押してください。'; sMsgCls = 'ok';
+        renderStays(); load();
+      })
+      .catch(e => { btn.disabled = false; btn.textContent = '暗号化に移す'; alert(failText(e) + '（途中まで移った場合も、もう一度押せば続きから移せます）'); loadStays(); });
+  }
+
+  // 住所から位置を調べる（国土地理院の住所検索を使います。送るのは住所の文字だけです）
+  function geocode(st, btn) {
+    const a = (st.address || '').trim();
+    if (!a) { alert('先に住所を入れてください'); return; }
+    btn.disabled = true; btn.textContent = '調べています…';
+    fetch('https://msearch.gsi.go.jp/address-search/AddressSearch?q=' + encodeURIComponent(a))
+      .then(r => r.json())
+      .then(arr => {
+        const hit = Array.isArray(arr) && arr[0];
+        if (!hit) throw new Error('none');
+        const [lng, lat] = hit.geometry.coordinates;
+        st.lat = Math.round(lat * 1e6) / 1e6; st.lng = Math.round(lng * 1e6) / 1e6;
+        renderStays(); touched();
+        const row = SB.querySelector('.stay[data-sid="' + st.id + '"]');
+        if (row) openPicker(st, row.querySelector('.pickHere'));
+        setSMsg('「' + (hit.properties && hit.properties.title || a) + '」の位置にしました。ずれていたら地図を押して直してください。');
+      })
+      .catch(() => { btn.disabled = false; btn.textContent = '住所から位置を調べる'; alert('住所から位置が見つかりませんでした。「地図で位置を選ぶ」で地図を押して決めてください。'); });
+  }
+  // 小さな地図を開き、押した場所を宿の位置にする
+  function openPicker(st, holder) {
+    closePicker();
+    pickFor = st;
+    holder.innerHTML = '<div class="miniMap"></div><p class="hint">地図を押した場所が宿の位置になります。ピンは指で動かせます。</p>';
+    const has = typeof st.lat === 'number';
+    pickMap = L.map(holder.querySelector('.miniMap'), { zoomControl: true }).setView(has ? [st.lat, st.lng] : (trip.center || [35.68, 139.76]), has ? 17 : (trip.zoom || 12));
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(pickMap);
+    const place = ll => {
+      st.lat = Math.round(ll.lat * 1e6) / 1e6; st.lng = Math.round(ll.lng * 1e6) / 1e6;
+      if (pickMarker) pickMarker.setLatLng(ll);
+      else { pickMarker = L.marker(ll, { draggable: true }).addTo(pickMap); pickMarker.on('dragend', () => place(pickMarker.getLatLng())); }
+      const pos = holder.closest('.stay').querySelector('.pos'); if (pos) pos.textContent = '📍 地図の位置：設定済み';
+      touched();
+    };
+    if (has) { pickMarker = L.marker([st.lat, st.lng], { draggable: true }).addTo(pickMap); pickMarker.on('dragend', () => place(pickMarker.getLatLng())); }
+    pickMap.on('click', e => place(e.latlng));
+  }
+  function closePicker() { if (pickMap) { pickMap.remove(); pickMap = null; pickMarker = null; pickFor = null; } }
 
   showTokenState();
   Trips.load().then(list => {
+    tripList = list;
     trip = Trips.pick(list);
     PATH = trip.data;
     API = 'https://api.github.com/repos/' + OWNER + '/' + REPO + '/contents/' + PATH;
     DAYS = Trips.days(trip);
-    STAY_KEY = Trips.stayKey(trip);
     $('tripLabel').textContent = trip.title + (Trips.periodText(trip) ? '（' + Trips.periodText(trip) + '）' : '');
     document.title = '確定と日程の編集（' + trip.title + '）';
-    showAddr();
     load();
+    loadStays();
   });
 })();
 </script>

@@ -241,3 +241,13 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 8px 0; }
 #countPill .cdMain b { font-size: 20px; }
 #countPill .cdSub { font-size: 11px; color: var(--muted); font-weight: 600; white-space: nowrap; }
 .stampBtn.fixedStamp { justify-content: center; }
+
+/* 宿の合言葉（リストの下） */
+#stayLock { padding: 12px 14px; border-top: 1px solid var(--line); }
+#stayLock .slMsg { margin: 0 0 8px; font-size: 13px; color: var(--muted); line-height: 1.5; }
+#stayLock .slRow { display: flex; gap: 6px; }
+#stayLock input { flex: 1; min-width: 0; font-size: 16px; padding: 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--fg); }
+#stayLock button { border: 0; border-radius: 10px; padding: 8px 14px; font-size: 15px; font-weight: 600; background: var(--accent); color: #fff; }
+#stayLock button:disabled { opacity: .5; }
+#stayLock .slErr { margin: 6px 0 0; font-size: 13px; color: #d1342f; min-height: 1em; }
+#stayLock .slErr:empty { display: none; }
