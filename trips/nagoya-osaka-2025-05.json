@@ -1,34 +1,7 @@
 {
   "updated": "2026-12-20",
-  "home": "stay",
   "docs": [],
   "spots": [
-    {
-      "id": "stay",
-      "name": "宿（名古屋）",
-      "type": "stay",
-      "status": "fixed",
-      "days": [
-        24,
-        25
-      ],
-      "lat": 35.169,
-      "lng": 136.883,
-      "memo": "名古屋駅のそば。ピンの位置はおおよそです。"
-    },
-    {
-      "id": "stay2",
-      "name": "宿（新大阪）",
-      "type": "stay",
-      "status": "fixed",
-      "days": [
-        25,
-        26
-      ],
-      "lat": 34.7335,
-      "lng": 135.5,
-      "memo": "新大阪駅のすぐそば。ピンの位置はおおよそです。"
-    },
     {
       "id": "igarena",
       "name": "IGアリーナ",
