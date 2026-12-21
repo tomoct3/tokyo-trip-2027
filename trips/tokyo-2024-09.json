@@ -1,21 +1,7 @@
 {
   "updated": "2026-12-20",
-  "home": "stay",
   "docs": [],
   "spots": [
-    {
-      "id": "stay",
-      "name": "宿",
-      "type": "stay",
-      "status": "fixed",
-      "days": [
-        27,
-        28
-      ],
-      "lat": 35.6627,
-      "lng": 139.732,
-      "memo": "六本木駅のすぐそば。ピンの位置はおおよそです。"
-    },
     {
       "id": "haneda",
       "name": "羽田空港 第2ターミナル",
