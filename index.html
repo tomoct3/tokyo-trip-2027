@@ -57,7 +57,15 @@
     </div>
     <button id="listPairClear" class="mini">やめる</button>
   </div>
-  <a class="editLink" href="edit.html">✎ 確定と日程を編集する</a>
+  <form id="stayLock" hidden onsubmit="return false">
+    <p class="slMsg">🔒 宿は合言葉で守られています。合言葉を入れると、宿のピンと「宿から」の行き方が出ます（このiPhoneでは次から入力不要）。</p>
+    <div class="slRow">
+      <input id="stayPass" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" placeholder="合言葉">
+      <button id="stayOpen" type="button">表示</button>
+    </div>
+    <p class="slErr" id="stayErr"></p>
+  </form>
+  <a class="editLink" href="edit.html">✎ 確定・日程・宿を編集する</a>
 </nav>
 
 <button id="countPill" hidden aria-label="カウントダウン（押すとリストを開きます）"></button>
@@ -100,6 +108,7 @@
 
 <script src="vendor/leaflet/leaflet.js"></script>
 <script src="trips.js"></script>
+<script src="stays.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

@@ -18,7 +18,16 @@ iPhoneのSafariで使う旅行用の地図です。1つのアプリで複数の�
 
 - `status`: `fixed`（確定）か `candidate`（候補）
 - `days`: 確定なら行く日、候補なら行けそうな日（日付の「日」の数字。例：12）
-- `type`: venue / stay / art / sight（観光） / food / shop / station / transport
+- `type`: venue / art / sight（観光） / food / shop / station / transport
 - `docs`: リストの「資料」に出すリンク
+
+## 宿：`stays.enc.json`（合言葉で暗号化）
+
+宿の名前・住所・位置・泊まる日は、公開ファイルには書かず、合言葉で暗号化して `stays.enc.json` に入れています（`stays.js`）。
+
+- 暗号化はiPhoneの中で行います（PBKDF2-SHA256 60万回で合言葉から鍵を作り、AES-GCMで暗号化）。合言葉はどこにも送りません
+- 中身：`{ "trips": { 旅行のid: [ { id, name, address, lat, lng, nights, memo } ] } }`。`nights` はその日の夜に泊まる日（例：12日と13日の2泊 → `[12, 13]`）。地図にはチェックアウトの日まで出ます
+- 編集ページで合言葉を入れると編集でき、地図ではリストの下で合言葉を入れると宿が出ます。一度入れた端末は次から入力不要です
+- 合言葉を忘れると、誰にも中身を戻せません
 
 地図：© OpenStreetMap contributors（Leaflet 1.9.4 を `vendor/` に同梱）
