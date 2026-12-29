@@ -97,7 +97,7 @@
     if (stampable(s)) {
       const v = visited[s.id];
       h += locked(s)
-        ? '<div class="stampBtn on fixedStamp"><span>✓ 行った！（' + esc(md(v)) + '）</span></div>'
+        ? '<div class="stampBtn on fixedStamp"><span>✓ 行った！（' + esc(md(v)) + '）</span></div><p class="p-memo" style="font-size:12px;color:#6e6e73">取り消し・日付の修正は編集ページからできます。</p>'
         : v
         ? '<button class="stampBtn on" data-id="' + esc(s.id) + '"><span>✓ 行った！（' + esc(md(v)) + '）</span><span class="undo">取り消す</span></button>'
         : '<button class="stampBtn" data-id="' + esc(s.id) + '">行ったよスタンプを押す</button>';
@@ -438,11 +438,25 @@
   // データファイルのスポットに "visited": "日付" があれば、最初からスタンプ済み（みんなの端末で同じ）。
   // この端末で取り消したときは、端末側に false を覚えておく。
   // 過去の旅行では、押してあるスタンプは取り消せない（押し直しで日付が変わらないように）
+  // 編集ページでデータのスタンプ（押印・取り消し・日付）を直したら、そちらを優先する。
+  // そのため、端末で押したときのデータの値（base）を覚えておき、データが変わっていたら端末側の分は捨てる。
   let visited = {};   // 画面に出すスタンプ（データ＋この端末）
   let mine = {};      // この端末で押した・取り消した分
+  let base = {};      // この端末で押した・取り消したときの、データ側の値
   const visitKey = () => 'tripmap-visited:' + trip.id;
+  const baseKey = () => 'tripmap-visited-base:' + trip.id;
   function loadVisited() {
     try { mine = JSON.parse(localStorage.getItem(visitKey()) || '{}') || {}; } catch (e) { mine = {}; }
+    try { base = JSON.parse(localStorage.getItem(baseKey()) || '{}') || {}; } catch (e) { base = {}; }
+    let dirty = false;
+    Object.keys(mine).forEach(id => {
+      const s = spots.find(x => x.id === id);
+      const dv = (s && s.visited) || '';
+      if (!(id in base)) { base[id] = dv; dirty = true; }                        // 以前からある分は今のデータを基準にする
+      else if (base[id] !== dv) { delete mine[id]; delete base[id]; dirty = true; } // 編集ページで直された
+    });
+    Object.keys(base).forEach(id => { if (!(id in mine)) { delete base[id]; dirty = true; } });
+    if (dirty) saveVisited();
     visited = {};
     spots.forEach(s => { if (s.visited) visited[s.id] = s.visited; });
     Object.keys(mine).forEach(id => { if (mine[id]) visited[id] = mine[id]; else delete visited[id]; });
@@ -454,7 +468,9 @@
     return hit || ds[0] || Trips.today();
   }
   const locked = s => stampable(s) && !!visited[s.id] && Trips.isPast(trip);
-  function saveVisited() { try { localStorage.setItem(visitKey(), JSON.stringify(mine)); } catch (e) { /* noop */ } }
+  function saveVisited() {
+    try { localStorage.setItem(visitKey(), JSON.stringify(mine)); localStorage.setItem(baseKey(), JSON.stringify(base)); } catch (e) { /* noop */ }
+  }
   // 宿・駅・空港はスタンプの対象外
   const stampable = s => !['stay', 'station', 'transport'].includes(s.type);
   const md = d => { const [, m, dd] = String(d).split('-').map(Number); return m + '/' + dd; };
@@ -464,7 +480,7 @@
     if (!s || !stampable(s) || locked(s)) return;
     if (visited[id]) { delete visited[id]; mine[id] = s.visited ? false : undefined; }
     else { visited[id] = Trips.isPast(trip) ? tripDay(s) : Trips.today(); mine[id] = visited[id]; }
-    if (mine[id] === undefined) delete mine[id];
+    if (mine[id] === undefined) { delete mine[id]; delete base[id]; } else base[id] = s.visited || '';
     saveVisited();
     const m = markers[id];
     m.setIcon(iconFor(s, isSelected(s), !!visited[id]));

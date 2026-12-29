@@ -58,6 +58,9 @@
   .spot.new .name::after { content: '（新規・未保存）'; font-size: 12px; font-weight: 400; color: var(--muted); }
   .lbl { font-size: 13px; font-weight: 600; color: var(--muted); }
   .ng { color: #d1342f !important; }
+  .stampCtrl { margin-top: 2px; }
+  .stampCtrl input.vDate { width: auto; height: auto; min-width: 9em; font: inherit; font-size: 16px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--fg); }
+  .stampCtrl .vHint { flex-basis: 100%; margin: 0; }
 </style>
 </head>
 <body>
@@ -185,9 +188,10 @@
           '<label><input type="radio" name="st-' + esc(s.id) + '" value="fixed"' + (s.status === 'fixed' ? ' checked' : '') + '>確定</label>' +
           '<label><input type="radio" name="st-' + esc(s.id) + '" value="candidate"' + (s.status !== 'fixed' ? ' checked' : '') + '>候補</label>' +
           '<span class="sep"></span>' +
-          (DAYS.length ? DAYS.map(d => '<label><input type="checkbox" value="' + d.key + '"' + (days.includes(d.key) ? ' checked' : '') + '>' + d.key + '日</label>').join('')
+          (DAYS.length ? DAYS.map(d => '<label><input type="checkbox" class="dayChk" value="' + d.key + '"' + (days.includes(d.key) ? ' checked' : '') + '>' + d.key + '日</label>').join('')
             : '<span class="hint">日付は旅行の日程が決まると選べます</span>') +
           '</div>' +
+          stampRow(s) +
           '<textarea class="memo" rows="2" placeholder="メモ（URLはリンクになります）">' + esc(s.memo || '') + '</textarea>' +
           '<button class="b small danger delBtn" data-del="1">このスポットを消す</button>' +
           '</div>';
@@ -198,24 +202,60 @@
     markChanged();
   }
 
+  // ---------- 行ったよスタンプ ----------
+  // スポットの "visited": "2027-06-13" が、みんなの地図に出るスタンプ。宿・駅・空港は対象外（地図と同じ）
+  const stampable = s => !['stay', 'station', 'transport'].includes(s.type);
+  const md = d => { const [, m, dd] = String(d).split('-').map(Number); return m + '/' + dd; };
+  // 新しく押すときの日付：過去の旅行はそのスポットの日程の日（なければ初日）、それ以外は今日
+  function stampDay(s) {
+    const ds = trip.dates || [];
+    if (!Trips.isPast(trip)) return Trips.today();
+    return ds.find(d => (s.days || []).includes(Number(d.split('-')[2]))) || ds[0] || Trips.today();
+  }
+  // この端末の地図だけで押した・取り消したスタンプ（地図の画面と同じ場所に保存されている）
+  function localStamps() {
+    try { return JSON.parse(localStorage.getItem('tripmap-visited:' + trip.id) || '{}') || {}; } catch (e) { return {}; }
+  }
+  function stampRow(s) {
+    if (!stampable(s)) return '';
+    const v = s.visited || '';
+    const lv = localStamps()[s.id];
+    let hint = '';
+    if (lv && lv !== v) hint = 'この端末の地図では ' + md(lv) + ' に押してあります（この端末だけ）。ここで保存すると、こちらの内容に揃います。';
+    else if (lv === false && v) hint = 'この端末の地図では取り消してあります（この端末だけ）。ここで保存すると、こちらの内容に揃います。';
+    return '<div class="ctrl stampCtrl">' +
+      '<label><input type="checkbox" class="vChk"' + (v ? ' checked' : '') + '>行ったよスタンプ</label>' +
+      '<input type="date" class="vDate" value="' + esc(v) + '"' + (v ? '' : ' hidden') + ' aria-label="行った日">' +
+      (hint ? '<p class="hint vHint">' + esc(hint) + '</p>' : '') +
+      '</div>';
+  }
+
   // 並び替えると押した場所が動いてしまうので、保存するまでは並びを変えない
   $('list').addEventListener('change', e => {
     const row = e.target.closest('.spot'); if (!row) return;
     const s = data.spots.find(x => x.id === row.dataset.id); if (!s) return;
     if (e.target.classList.contains('memo')) return;
-    if (e.target.type === 'radio') {
+    if (e.target.classList.contains('vChk')) {
+      const di = row.querySelector('.vDate');
+      if (e.target.checked) { s.visited = original[s.id] && JSON.parse(original[s.id])[3] || stampDay(s); di.value = s.visited; di.hidden = false; }
+      else { delete s.visited; di.hidden = true; }
+    } else if (e.target.classList.contains('vDate')) {
+      // 日付を空にしたときは、元の日付に戻す（スタンプを消すのはチェックを外す）
+      if (/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) s.visited = e.target.value;
+      else e.target.value = s.visited || '';
+    } else if (e.target.type === 'radio') {
       s.status = e.target.value;
       row.querySelector('.dot').classList.toggle('cand', s.status !== 'fixed');
-    } else {
+    } else if (e.target.classList.contains('dayChk')) {
       // 旅行の日付の順に並べる（旅行の日付にない日が付いていたら、そのまま残す）
-      const picked = [...row.querySelectorAll('input[type=checkbox]:checked')].map(i => Number(i.value));
+      const picked = [...row.querySelectorAll('input.dayChk:checked')].map(i => Number(i.value));
       const keys = DAYS.map(d => d.key);
       s.days = keys.filter(k => picked.includes(k)).concat((s.days || []).filter(k => !keys.includes(k)));
     }
     markChanged(); updateMsg();
   });
 
-  const snap = s => JSON.stringify([s.status, s.days || [], s.memo || '']);
+  const snap = s => JSON.stringify([s.status, s.days || [], s.memo || '', s.visited || '']);
   function snapshot() { const m = {}; data.spots.forEach(s => m[s.id] = snap(s)); return m; }
   function grow(t) { t.style.height = 'auto'; t.style.height = (t.scrollHeight + 2) + 'px'; }
   $('list').addEventListener('input', e => {
