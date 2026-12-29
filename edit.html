@@ -51,6 +51,11 @@
   .b.danger { color: #d1342f; }
   .miniMap { position: relative; z-index: 0; height: 240px; border-radius: 10px; border: 1px solid var(--line); }
   .box { background: var(--chip); border-radius: 10px; padding: 10px; margin: 8px 0; }
+  .addForm select.f { appearance: none; -webkit-appearance: none; }
+  .addForm > * { grid-column: 1 / -1; }
+  .addForm .ctrl { margin: 0; }
+  .delBtn { grid-column: 2; justify-self: start; margin-top: 4px; }
+  .spot.new .name::after { content: '（新規・未保存）'; font-size: 12px; font-weight: 400; color: var(--muted); }
   .lbl { font-size: 13px; font-weight: 600; color: var(--muted); }
   .ng { color: #d1342f !important; }
 </style>
@@ -58,7 +63,7 @@
 <body>
 <div class="page">
   <div class="top">
-    <h1>確定と日程の編集<span class="tripLabel" id="tripLabel"></span></h1>
+    <h1>スポットと宿の編集<span class="tripLabel" id="tripLabel"></span></h1>
     <a class="back" href="./">‹ 地図へ戻る</a>
   </div>
 
@@ -71,6 +76,11 @@
     </div>
     <p class="hint">鍵はこのiPhoneの中だけに保存され、GitHub以外には送りません。</p>
     <button class="b" id="tokenForget" hidden>このiPhoneから鍵を消す</button>
+  </div>
+
+  <div class="card" id="addCard">
+    <h2>スポットを追加</h2>
+    <div class="stay addForm" id="addBody" style="border-top:0;padding-top:0"></div>
   </div>
 
   <div class="card" id="stayCard">
@@ -153,7 +163,7 @@
       sha = null;
       return fetch(PATH, { cache: 'reload' }).then(r => r.json());
     }).then(d => {
-      data = d; original = snapshot();
+      data = d; original = snapshot(); removed = [];
       render(); updateMsg();
     }).catch(() => { $('list').innerHTML = '<p class="hint ng">データを読み込めませんでした。通信状況を確認してください。</p>'; });
   }
@@ -161,14 +171,14 @@
   function render() {
     const spots = data.spots.slice().sort((a, b) => ORDER.indexOf(a.type) - ORDER.indexOf(b.type));
     const fixed = spots.filter(s => s.status === 'fixed'), cand = spots.filter(s => s.status !== 'fixed');
-    let h = spots.length ? '' : '<p class="hint">この旅行にはまだスポットがありません。スポットの追加はClaudeに頼んでください。</p>';
+    let h = spots.length ? '' : '<p class="hint">この旅行にはまだスポットがありません。上の「スポットを追加」から入れられます。</p>';
     [['確定', fixed], ['候補', cand]].forEach(([label, arr]) => {
       if (!arr.length) return;
       h += '<p class="grpTitle">' + label + '（' + arr.length + '件）</p>';
       arr.forEach(s => {
         const t = TYPES[s.type] || TYPES.art;
         const days = s.days || [];
-        h += '<div class="spot" data-id="' + esc(s.id) + '">' +
+        h += '<div class="spot' + (original[s.id] === undefined ? ' new' : '') + '" data-id="' + esc(s.id) + '">' +
           '<span class="dot' + (s.status === 'fixed' ? '' : ' cand') + '" style="--c:' + t[1] + '">' + t[0] + '</span>' +
           '<div class="name">' + esc(s.name) + '</div>' +
           '<div class="ctrl">' +
@@ -179,6 +189,7 @@
             : '<span class="hint">日付は旅行の日程が決まると選べます</span>') +
           '</div>' +
           '<textarea class="memo" rows="2" placeholder="メモ（URLはリンクになります）">' + esc(s.memo || '') + '</textarea>' +
+          '<button class="b small danger delBtn" data-del="1">このスポットを消す</button>' +
           '</div>';
       });
     });
@@ -215,9 +226,21 @@
     grow(e.target); markChanged(); updateMsg();
   });
 
+  // 消したスポット（保存するまでは元に戻せるよう、名前だけ覚えておく）
+  let removed = [];
+  $('list').addEventListener('click', e => {
+    const b = e.target.closest('button[data-del]'); if (!b) return;
+    const row = b.closest('.spot');
+    const s = data.spots.find(x => x.id === row.dataset.id); if (!s) return;
+    if (!confirm('「' + s.name + '」を消しますか？（「保存」を押すまでは確定しません）')) return;
+    data.spots = data.spots.filter(x => x !== s);
+    if (original[s.id] !== undefined) removed.push(s);
+    render(); updateMsg();
+  });
   function changedIds() {
     return data.spots.filter(s => original[s.id] !== snap(s)).map(s => s.id);
   }
+  function changeCount() { return changedIds().length + removed.length; }
   function markChanged() {
     const ch = new Set(changedIds());
     document.querySelectorAll('.spot').forEach(r => r.classList.toggle('changed', ch.has(r.dataset.id)));
@@ -225,7 +248,7 @@
   function setMsg(t, cls) { $('msg').textContent = t; $('msg').className = 'msg' + (cls ? ' ' + cls : ''); }
   function updateMsg() {
     if (!data) return;
-    const n = changedIds().length;
+    const n = changeCount();
     $('saveBtn').disabled = !n || !getToken();
     if (!n) setMsg('変更はまだありません');
     else if (!getToken()) setMsg(n + '件変更しています。保存するには上で鍵を設定してください。', 'ng');
@@ -233,13 +256,14 @@
   }
 
   $('saveBtn').addEventListener('click', () => {
-    const ids = changedIds(); if (!ids.length || !sha) {
+    const ids = changedIds(); if (!changeCount() || !sha) {
       if (!sha) setMsg('GitHubから最新を読み込めていないため保存できません。ページを開き直してください。', 'ng');
       return;
     }
     $('saveBtn').disabled = true; setMsg('保存中…');
     const d = new Date(); data.updated = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-    const names = ids.map(id => data.spots.find(s => s.id === id).name);
+    const names = ids.map(id => data.spots.find(s => s.id === id)).map(s => (original[s.id] === undefined ? '追加 ' : '') + s.name)
+      .concat(removed.map(s => '削除 ' + s.name));
     const body = {
       message: 'アプリから更新：' + names.join('、').slice(0, 120),
       content: toB64(JSON.stringify(data, null, 2) + '\n'),
@@ -250,7 +274,7 @@
       .then(({ ok, status, j }) => {
         if (ok) {
           sha = j.content.sha;
-          original = snapshot();
+          original = snapshot(); removed = [];
           render();
           setMsg('保存しました。1〜2分後に地図の「↻ 更新」を押すと反映されます。', 'ok');
           $('saveBtn').disabled = true;
@@ -265,7 +289,7 @@
       .catch(() => { setMsg('通信できませんでした。電波を確認してもう一度押してください。', 'ng'); $('saveBtn').disabled = false; });
   });
 
-  window.addEventListener('beforeunload', e => { if ((data && changedIds().length) || staysChanged()) { e.preventDefault(); e.returnValue = ''; } });
+  window.addEventListener('beforeunload', e => { if ((data && changeCount()) || staysChanged() || addDirty()) { e.preventDefault(); e.returnValue = ''; } });
 
   // ---------- 宿（合言葉で暗号化） ----------
   // stays.enc.json の中身（暗号化を解いたもの）：{ trips: { 旅行のid: [ { id, name, address, lat, lng, nights, memo } ] } }
@@ -525,10 +549,10 @@
       .catch(() => { btn.disabled = false; btn.textContent = '住所から位置を調べる'; alert('住所から位置が見つかりませんでした。「地図で位置を選ぶ」で地図を押して決めてください。'); });
   }
   // 小さな地図を開き、押した場所を宿の位置にする
-  function openPicker(st, holder) {
+  function openPicker(st, holder, after) {
     closePicker();
     pickFor = st;
-    holder.innerHTML = '<div class="miniMap"></div><p class="hint">地図を押した場所が宿の位置になります。ピンは指で動かせます。</p>';
+    holder.innerHTML = '<div class="miniMap"></div><p class="hint">地図を押した場所が' + (after ? 'スポット' : '宿') + 'の位置になります。ピンは指で動かせます。</p>';
     const has = typeof st.lat === 'number';
     pickMap = L.map(holder.querySelector('.miniMap'), { zoomControl: true }).setView(has ? [st.lat, st.lng] : (trip.center || [35.68, 139.76]), has ? 17 : (trip.zoom || 12));
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(pickMap);
@@ -537,12 +561,130 @@
       if (pickMarker) pickMarker.setLatLng(ll);
       else { pickMarker = L.marker(ll, { draggable: true }).addTo(pickMap); pickMarker.on('dragend', () => place(pickMarker.getLatLng())); }
       const pos = holder.closest('.stay').querySelector('.pos'); if (pos) pos.textContent = '📍 地図の位置：設定済み';
-      touched();
+      if (after) after(); else touched();
     };
     if (has) { pickMarker = L.marker([st.lat, st.lng], { draggable: true }).addTo(pickMap); pickMarker.on('dragend', () => place(pickMarker.getLatLng())); }
     pickMap.on('click', e => place(e.latlng));
   }
   function closePicker() { if (pickMap) { pickMap.remove(); pickMap = null; pickMarker = null; pickFor = null; } }
+
+
+  // ---------- スポットを追加 ----------
+  // 入れたスポットはまず下のリストに「新規」として並び、下の「保存」で二人の地図に反映する
+  const AB = $('addBody');
+  const TYPE_NAMES = [['sight', '観光・建築・街歩き'], ['art', '美術館・ギャラリー'], ['food', '食事・カフェ'], ['shop', 'お店'], ['station', '駅'], ['venue', '会場'], ['transport', '空港・交通']];
+  let nf = null, addOpen = false;
+  function blankSpot() { return { name: '', type: 'sight', status: 'candidate', days: DAYS.map(d => d.key), address: '', url: '', memo: '' }; }
+  function addDirty() { return !!(nf && (nf.name || nf.address || nf.url || nf.memo)); }
+  function renderAdd() {
+    if (pickFor === nf && nf) closePicker();
+    if (!addOpen) {
+      AB.innerHTML = '<p class="hint">行きたい場所を自分で地図に足せます。名前と場所が分かれば入れられます。</p>' +
+        '<div class="btns"><button class="b" data-a="open">＋ スポットを追加</button></div>';
+      return;
+    }
+    if (!nf) nf = blankSpot();
+    const has = typeof nf.lat === 'number';
+    AB.innerHTML =
+      '<input class="f" data-k="name" value="' + esc(nf.name) + '" placeholder="名前（必須）">' +
+      '<select class="f" data-k="type">' + TYPE_NAMES.map(([k, n]) => '<option value="' + k + '"' + (nf.type === k ? ' selected' : '') + '>' + TYPES[k][0] + '　' + n + '</option>').join('') + '</select>' +
+      '<input class="f" data-k="address" value="' + esc(nf.address) + '" placeholder="住所（Appleマップのリンクを貼ってもOK）">' +
+      '<div class="pos">' + (has ? '📍 地図の位置：設定済み' : '📍 地図の位置：未設定') + '</div>' +
+      '<div class="btns"><button class="b small" data-a="geo">住所・名前から位置を調べる</button><button class="b small" data-a="pick">地図で位置を選ぶ</button></div>' +
+      '<div class="pickHere"></div>' +
+      '<input class="f" data-k="url" value="' + esc(nf.url) + '" type="url" autocapitalize="off" placeholder="公式サイトのURL（分かれば）">' +
+      '<div class="ctrl">' +
+      '<label><input type="radio" name="nf-st" value="fixed"' + (nf.status === 'fixed' ? ' checked' : '') + '>確定</label>' +
+      '<label><input type="radio" name="nf-st" value="candidate"' + (nf.status !== 'fixed' ? ' checked' : '') + '>候補</label>' +
+      '<span class="sep"></span>' +
+      (DAYS.length ? DAYS.map(d => '<label><input type="checkbox" data-day="1" value="' + d.key + '"' + (nf.days.includes(d.key) ? ' checked' : '') + '>' + d.key + '日</label>').join('') : '') +
+      '</div>' +
+      '<textarea class="f" data-k="memo" rows="2" placeholder="メモ（営業時間、行きたい理由など。二人の地図に表示されます）">' + esc(nf.memo) + '</textarea>' +
+      '<div class="btns"><button class="b primary" data-a="add">リストに入れる</button><button class="b" data-a="cancel">やめる</button></div>' +
+      '<p class="hint" id="addMsg"></p>';
+    AB.querySelectorAll('textarea.f').forEach(grow);
+  }
+  function setAddMsg(t, cls) { const m = $('addMsg'); if (m) { m.textContent = t; m.className = 'hint' + (cls ? ' ' + cls : ''); } }
+  function setPos(lat, lng) {
+    nf.lat = Math.round(lat * 1e6) / 1e6; nf.lng = Math.round(lng * 1e6) / 1e6;
+    const pos = AB.querySelector('.pos'); if (pos) pos.textContent = '📍 地図の位置：設定済み';
+  }
+  // Appleマップ・Googleマップのリンクから位置（と住所・名前）を取り出す。短いリンクには位置が入っていないので取り出せない
+  function fromMapLink(text) {
+    const t = String(text || '').trim();
+    if (!/^https?:\/\//i.test(t)) return null;
+    let u; try { u = new URL(t); } catch (e) { return null; }
+    const q = k => u.searchParams.get(k) || '';
+    const num = '(-?\\d+(?:\\.\\d+)?)';
+    const m = (q('coordinate') || q('ll') || q('sll') || '').match(new RegExp('^' + num + ',\\s*' + num + '$')) ||
+      t.match(new RegExp('!3d' + num + '!4d' + num)) || t.match(new RegExp('@' + num + ',' + num)) ||
+      (q('q') || q('query') || '').match(new RegExp('^' + num + ',\\s*' + num + '$'));
+    return { lat: m ? Number(m[1]) : null, lng: m ? Number(m[2]) : null, address: q('address'), name: q('name') || (m ? '' : q('q')) };
+  }
+  AB.addEventListener('input', e => {
+    const k = e.target.dataset.k; if (!k || !nf) return;
+    nf[k] = e.target.value;
+    if (e.target.tagName === 'TEXTAREA') grow(e.target);
+    if (k === 'address') {
+      const link = fromMapLink(nf.address);
+      if (!link) return;
+      nf.address = link.address || '';
+      if (!nf.name && link.name) nf.name = link.name;
+      if (link.lat !== null) setPos(link.lat, link.lng);
+      renderAdd();
+      setAddMsg(link.lat !== null ? 'リンクから位置を取り出しました。'
+        : 'このリンクからは位置が分かりませんでした（短いリンクには位置が入っていません）。住所を入れるか「地図で位置を選ぶ」で決めてください。', link.lat !== null ? 'ok' : 'ng');
+    }
+  });
+  AB.addEventListener('change', e => {
+    if (!nf) return;
+    if (e.target.name === 'nf-st') nf.status = e.target.value;
+    else if (e.target.dataset.day) nf.days = [...AB.querySelectorAll('input[data-day]:checked')].map(i => Number(i.value));
+  });
+  AB.addEventListener('click', e => {
+    const b = e.target.closest('button[data-a]'); if (!b) return;
+    const a = b.dataset.a;
+    if (a === 'open') { addOpen = true; nf = blankSpot(); renderAdd(); AB.querySelector('[data-k=name]').focus(); return; }
+    if (a === 'cancel') {
+      if (addDirty() && !confirm('入力中の内容を消してやめますか？')) return;
+      addOpen = false; nf = null; renderAdd(); return;
+    }
+    if (a === 'pick') return openPicker(nf, AB.querySelector('.pickHere'), () => setAddMsg(''));
+    if (a === 'geo') return geocodeNew(b);
+    if (a === 'add') {
+      nf.name = nf.name.trim(); nf.url = nf.url.trim(); nf.address = nf.address.trim(); nf.memo = nf.memo.trim();
+      if (!nf.name) return setAddMsg('名前を入れてください。', 'ng');
+      if (typeof nf.lat !== 'number') return setAddMsg('地図の位置を決めてください（「住所・名前から位置を調べる」か「地図で位置を選ぶ」）。', 'ng');
+      if (nf.url && !/^https?:\/\/\S+$/i.test(nf.url)) return setAddMsg('公式サイトのURLは https:// から始まる形で入れてください。', 'ng');
+      const spot = { id: 'u' + Date.now().toString(36), name: nf.name, type: nf.type, status: nf.status, days: nf.days.slice(), lat: nf.lat, lng: nf.lng };
+      if (nf.address) spot.address = nf.address;
+      spot.memo = nf.memo;
+      if (nf.url) spot.url = nf.url;
+      closePicker();
+      data.spots.push(spot);
+      addOpen = false; nf = null; renderAdd();
+      render(); updateMsg();
+      setMsg('「' + spot.name + '」をリストに入れました。下の「保存」を押すと二人の地図に反映します。');
+    }
+  });
+  // 住所があれば国土地理院の住所検索、なければ（見つからなければ）OpenStreetMap の場所検索で名前から探す
+  function geocodeNew(btn) {
+    const addr = nf.address.trim(), name = nf.name.trim();
+    if (!addr && !name) return setAddMsg('先に名前か住所を入れてください。', 'ng');
+    btn.disabled = true; btn.textContent = '調べています…';
+    const byAddr = addr ? fetch('https://msearch.gsi.go.jp/address-search/AddressSearch?q=' + encodeURIComponent(addr)).then(r => r.json())
+      .then(arr => { const h = Array.isArray(arr) && arr[0]; if (!h) return null; const [lng, lat] = h.geometry.coordinates; return { lat, lng, label: h.properties && h.properties.title || addr }; })
+      : Promise.resolve(null);
+    const byName = () => !name ? null : fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=jp&accept-language=ja&q=' + encodeURIComponent(name))
+      .then(r => r.json()).then(arr => { const h = Array.isArray(arr) && arr[0]; return h ? { lat: Number(h.lat), lng: Number(h.lon), label: h.display_name } : null; });
+    byAddr.catch(() => null).then(hit => hit || byName()).then(hit => {
+      if (!hit) throw new Error('none');
+      setPos(hit.lat, hit.lng);
+      openPicker(nf, AB.querySelector('.pickHere'), () => setAddMsg(''));
+      setAddMsg('「' + String(hit.label).slice(0, 60) + '」の位置にしました。ずれていたら地図を押して直してください。');
+    }).catch(() => setAddMsg('位置が見つかりませんでした。住所を入れ直すか「地図で位置を選ぶ」で決めてください。', 'ng'))
+      .then(() => { btn.disabled = false; btn.textContent = '住所・名前から位置を調べる'; });
+  }
 
   showTokenState();
   Trips.load().then(list => {
@@ -552,7 +694,8 @@
     API = 'https://api.github.com/repos/' + OWNER + '/' + REPO + '/contents/' + PATH;
     DAYS = Trips.days(trip);
     $('tripLabel').textContent = trip.title + (Trips.periodText(trip) ? '（' + Trips.periodText(trip) + '）' : '');
-    document.title = '確定と日程の編集（' + trip.title + '）';
+    document.title = 'スポットと宿の編集（' + trip.title + '）';
+    renderAdd();
     load();
     loadStays();
   });
