@@ -27,17 +27,6 @@
       "memo": ""
     },
     {
-      "id": "umy9p2pwx",
-      "name": "バラッカ",
-      "type": "sight",
-      "status": "candidate",
-      "days": [],
-      "lat": 35.02124,
-      "lng": 135.755615,
-      "address": "京都府中京区柳八幡町78",
-      "memo": "パエリアレストラン"
-    },
-    {
       "id": "umy9p7m3s",
       "name": "ルラボカフェ京都",
       "type": "food",
@@ -46,6 +35,17 @@
       "lat": 35.014957,
       "lng": 135.766159,
       "address": "京都府京都市中京区木屋町通四条上る下樵木町２丁目206番地",
+      "memo": ""
+    },
+    {
+      "id": "umy9pakut",
+      "name": "バラッカ",
+      "type": "food",
+      "status": "candidate",
+      "days": [],
+      "lat": 35.02124,
+      "lng": 135.755615,
+      "address": "京都府中京区柳八幡町78",
       "memo": ""
     }
   ]
