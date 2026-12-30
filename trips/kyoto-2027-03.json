@@ -20,7 +20,10 @@
       "name": "酒と炉端SuSuCoLi",
       "type": "food",
       "status": "candidate",
-      "days": [],
+      "days": [
+        13,
+        14
+      ],
       "lat": 35.004242,
       "lng": 135.757385,
       "address": "京都府京都市中京区観音堂町４７４",
@@ -31,7 +34,10 @@
       "name": "ルラボカフェ京都",
       "type": "food",
       "status": "candidate",
-      "days": [],
+      "days": [
+        13,
+        14
+      ],
       "lat": 35.014957,
       "lng": 135.766159,
       "address": "京都府京都市中京区木屋町通四条上る下樵木町２丁目206番地",
@@ -42,7 +48,10 @@
       "name": "バラッカ",
       "type": "food",
       "status": "candidate",
-      "days": [],
+      "days": [
+        13,
+        14
+      ],
       "lat": 35.02124,
       "lng": 135.755615,
       "address": "京都府中京区柳八幡町78",
@@ -53,7 +62,10 @@
       "name": "窯出し 新五兵衛",
       "type": "food",
       "status": "candidate",
-      "days": [],
+      "days": [
+        13,
+        14
+      ],
       "lat": 35.006683,
       "lng": 135.756866,
       "address": "京都府京都市中京区新町通蛸薬師上る六角町370",
@@ -65,7 +77,10 @@
       "name": "煮野菜 お弐かい SECOND",
       "type": "food",
       "status": "candidate",
-      "days": [],
+      "days": [
+        13,
+        14
+      ],
       "lat": 35.009979,
       "lng": 135.758575,
       "address": "京都府京都市中京区姉小路通室町東入柿本町411 2F・3F",
@@ -77,7 +92,10 @@
       "name": "居酒屋以上割烹未満 uraiso",
       "type": "food",
       "status": "candidate",
-      "days": [],
+      "days": [
+        13,
+        14
+      ],
       "lat": 35.0099,
       "lng": 135.7585,
       "address": "京都府京都市中京区柿本町411",
@@ -89,7 +107,10 @@
       "name": "囲炉裏酒場 炭棲堂",
       "type": "food",
       "status": "candidate",
-      "days": [],
+      "days": [
+        13,
+        14
+      ],
       "lat": 34.982944,
       "lng": 135.760818,
       "address": "京都府京都市南区東九条西山王町12-7",
@@ -101,7 +122,10 @@
       "name": "薪火酒場 五燠堂",
       "type": "food",
       "status": "candidate",
-      "days": [],
+      "days": [
+        13,
+        14
+      ],
       "lat": 34.98267,
       "lng": 135.760239,
       "address": "京都府京都市南区東九条西山王町8-1",
@@ -113,7 +137,10 @@
       "name": "鶏菜 ヨコドリ",
       "type": "food",
       "status": "candidate",
-      "days": [],
+      "days": [
+        13,
+        14
+      ],
       "lat": 35.002991,
       "lng": 135.765762,
       "address": "京都府京都市下京区八文字町354-3",
@@ -125,7 +152,10 @@
       "name": "フルーツとナチュラルワイン Ietiem",
       "type": "food",
       "status": "candidate",
-      "days": [],
+      "days": [
+        13,
+        14
+      ],
       "lat": 35.001579,
       "lng": 135.769226,
       "address": "京都府京都市下京区市之町260-7",
@@ -137,7 +167,10 @@
       "name": "VEGGIE ISO TERRACE",
       "type": "food",
       "status": "candidate",
-      "days": [],
+      "days": [
+        13,
+        14
+      ],
       "lat": 35.003681,
       "lng": 135.761841,
       "address": "京都府京都市下京区四条通高倉西入立売西町79",
@@ -149,7 +182,10 @@
       "name": "野菜逸品 五十棲",
       "type": "food",
       "status": "candidate",
-      "days": [],
+      "days": [
+        13,
+        14
+      ],
       "lat": 35.004158,
       "lng": 135.769791,
       "address": "京都府京都市中京区河原町通四条上る米屋町388",
@@ -161,7 +197,10 @@
       "name": "煮野菜 おにかい",
       "type": "food",
       "status": "candidate",
-      "days": [],
+      "days": [
+        13,
+        14
+      ],
       "lat": 35.00425,
       "lng": 135.76985,
       "address": "京都府京都市中京区河原町通四条上る米屋町388 2階",
@@ -173,7 +212,10 @@
       "name": "お野菜料理と甘味 ISOMATSU",
       "type": "food",
       "status": "candidate",
-      "days": [],
+      "days": [
+        13,
+        14
+      ],
       "lat": 35.004475,
       "lng": 135.769669,
       "address": "京都府京都市中京区河原町通四条上ル米屋町384",
@@ -185,7 +227,10 @@
       "name": "焼野菜 五十家",
       "type": "food",
       "status": "candidate",
-      "days": [],
+      "days": [
+        13,
+        14
+      ],
       "lat": 35.010006,
       "lng": 135.769516,
       "address": "京都府京都市中京区木屋町通御池下る下丸屋町421-5 ラディーチェ・マツヤビル1F",
@@ -197,7 +242,10 @@
       "name": "漬け野菜 isoism",
       "type": "food",
       "status": "candidate",
-      "days": [],
+      "days": [
+        13,
+        14
+      ],
       "lat": 34.989372,
       "lng": 135.758835,
       "address": "京都府京都市下京区七条通烏丸西入中居町114",
