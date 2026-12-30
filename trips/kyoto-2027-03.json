@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-29",
+  "updated": "2026-12-30",
   "home": "stay",
   "docs": [],
   "spots": [
@@ -14,6 +14,17 @@
       "address": "京都府京都市南区東九条東岩本町15-3",
       "memo": "ジェームズ・タレル：Blue Sea Sky\n開館時間・料金：2027年1月中旬発表予定",
       "url": "https://www.superbluekyoto.art/jp"
+    },
+    {
+      "id": "umy9ouuvi",
+      "name": "酒と炉端SuSuCoLi",
+      "type": "food",
+      "status": "candidate",
+      "days": [],
+      "lat": 35.004242,
+      "lng": 135.757385,
+      "address": "京都府京都市中京区観音堂町４７４",
+      "memo": ""
     }
   ]
 }
